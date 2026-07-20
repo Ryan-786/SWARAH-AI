@@ -1,0 +1,10 @@
+{
+  "name": "Zyora AI",
+  "short_name": "Zyora",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#080314",
+  "theme_color": "#7B2FF7",
+  "description": "A premium women safety web application built with Flutter Web.",
+  "orientation": "portrait-primary"
+}

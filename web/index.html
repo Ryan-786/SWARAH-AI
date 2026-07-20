@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base href="$FLUTTER_BASE_HREF" />
+    <meta charset="UTF-8" />
+    <meta content="IE=Edge" http-equiv="X-UA-Compatible" />
+    <meta
+      name="description"
+      content="Zyora AI is a premium women safety web app with SOS dispatch, live location, voice verification flows, and safety guidance."
+    />
+    <meta name="theme-color" content="#7B2FF7" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Zyora AI" />
+    <link rel="manifest" href="manifest.json" />
+    <title>Zyora AI</title>
+    <style>
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: radial-gradient(circle at top, #24104a 0%, #0d0718 48%, #05030b 100%);
+        color: #ffffff;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at top, rgba(123, 47, 247, 0.2), transparent 55%);
+      }
+
+      .loading-card {
+        width: min(92vw, 420px);
+        padding: 32px;
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(20px);
+        box-shadow: 0 18px 80px rgba(97, 39, 178, 0.35);
+        text-align: center;
+      }
+
+      .pulse {
+        width: 96px;
+        height: 96px;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #7b2ff7, #f107a3);
+        box-shadow: 0 0 0 0 rgba(241, 7, 163, 0.55);
+        animation: pulse 2s infinite;
+      }
+
+      .title {
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+      }
+
+      .subtitle {
+        font-size: 15px;
+        line-height: 1.6;
+        color: rgba(255, 255, 255, 0.72);
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(0.98);
+          box-shadow: 0 0 0 0 rgba(241, 7, 163, 0.48);
+        }
+        70% {
+          transform: scale(1);
+          box-shadow: 0 0 0 28px rgba(241, 7, 163, 0);
+        }
+        100% {
+          transform: scale(0.98);
+          box-shadow: 0 0 0 0 rgba(241, 7, 163, 0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loading">
+      <div class="loading-card">
+        <div class="pulse"></div>
+        <div class="title">Zyora AI</div>
+        <div class="subtitle">
+          Preparing your premium safety workspace with location tools, voice workflows, and emergency dispatch.
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const dismissLoading = () => {
+          const loading = document.getElementById("loading");
+          if (!loading || loading.dataset.dismissed === "true") {
+            return;
+          }
+
+          loading.dataset.dismissed = "true";
+          loading.style.transition = "opacity 300ms ease";
+          loading.style.opacity = "0";
+          loading.style.pointerEvents = "none";
+          window.setTimeout(() => loading.remove(), 340);
+        };
+
+        window.addEventListener("flutter-first-frame", dismissLoading, { once: true });
+        window.addEventListener(
+          "load",
+          () => {
+            const startedAt = Date.now();
+            const interval = window.setInterval(() => {
+              if (document.querySelector("flutter-view") || document.querySelector("canvas")) {
+                window.clearInterval(interval);
+                dismissLoading();
+                return;
+              }
+
+              if (Date.now() - startedAt > 30000) {
+                window.clearInterval(interval);
+              }
+            }, 500);
+          },
+          { once: true }
+        );
+      })();
+    </script>
+    <script src="flutter_bootstrap.js" async></script>
+  </body>
+</html>
