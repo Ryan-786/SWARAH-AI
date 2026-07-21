@@ -1,3 +1,4 @@
+
 # Swarah AI
 
 Swarah AI is a premium Flutter Web women safety application with a polished glassmorphism interface, voice-first safety workflows, emergency dispatch preparation, live location support, timers, fake calls, safety history, and a lightweight local AI guidance assistant.
@@ -87,3 +88,5 @@ If you want a production bundle:
 - [Installation Guide](docs/installation_guide.md)
 - [Firebase Setup](docs/firebase_setup.md)
 - [Platform Notes](docs/platform_notes.md)
+
+
