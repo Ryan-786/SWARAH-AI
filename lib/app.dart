@@ -8,8 +8,8 @@ import 'features/app_controller.dart';
 import 'widgets/animated_gradient_background.dart';
 import 'widgets/glass_panel.dart';
 
-class ZyoraApp extends ConsumerWidget {
-  const ZyoraApp({super.key});
+class SwarahApp extends ConsumerWidget {
+  const SwarahApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,7 +21,7 @@ class ZyoraApp extends ConsumerWidget {
         final currentState = appState.valueOrNull;
 
         return MaterialApp.router(
-          title: 'Zyora AI',
+          title: 'Swarah AI',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
@@ -65,7 +65,7 @@ class _BootstrapScreen extends StatelessWidget {
                     CircularProgressIndicator(),
                     SizedBox(height: 18),
                     Text(
-                      'Preparing Zyora AI',
+                      'Preparing Swarah AI',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,

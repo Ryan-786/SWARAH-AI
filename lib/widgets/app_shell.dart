@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/constants/app_colors.dart';
+
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.child, required this.currentPath});
 
@@ -47,7 +49,9 @@ class AppShell extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 18, 0, 18),
               child: NavigationRail(
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
+                backgroundColor: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.midnight.withValues(alpha: 0.72)
+                    : AppColors.cream.withValues(alpha: 0.78),
                 extended: true,
                 minExtendedWidth: 210,
                 selectedIndex: index,

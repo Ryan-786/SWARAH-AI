@@ -1,6 +1,6 @@
-# Zyora AI
+# Swarah AI
 
-Zyora AI is a premium Flutter Web women safety application with a polished glassmorphism interface, voice-first safety workflows, emergency dispatch preparation, live location support, timers, fake calls, safety history, and a lightweight local AI guidance assistant.
+Swarah AI is a premium Flutter Web women safety application with a polished glassmorphism interface, voice-first safety workflows, emergency dispatch preparation, live location support, timers, fake calls, safety history, and a lightweight local AI guidance assistant.
 
 ## What This Build Includes
 
@@ -11,6 +11,7 @@ Zyora AI is a premium Flutter Web women safety application with a polished glass
 - Local persistence with Hive for app state, contacts, emergency history, and voice profile placeholders
 - Speech recognition service wiring for keyword listening
 - Emergency dispatch planning with prepared call, SMS, and Google Maps actions
+- No-response AI call escalation through a local Twilio-ready backend
 - Voice biometrics placeholder architecture using deterministic embeddings and cosine similarity
 - Safety timer and fake call flows
 
@@ -19,6 +20,7 @@ Zyora AI is a premium Flutter Web women safety application with a polished glass
 This project is intentionally built as a web application. Because browsers do not offer the same capabilities as native Android services, some mobile-first emergency behaviors are adapted into web-safe fallbacks:
 
 - Calls and SMS are prepared as `tel:` and `sms:` actions instead of silently executed
+- AI call escalation can place real outbound calls when the included backend is configured with Twilio credentials
 - Background monitoring is browser-limited and documented in the permissions flow
 - Shake detection and power-button flows are represented as simulated triggers in the dashboard
 - The speaker verification path is a placeholder architecture ready for a real TFLite model integration
@@ -53,7 +55,20 @@ lib/
 
 1. Install Flutter stable with web support enabled.
 2. From the project root, run `flutter pub get`.
-3. Start the app with `flutter run -d chrome`.
+3. Start the call backend with `node backend/server.js`.
+4. Start the app with `flutter run -d chrome --dart-define=SWARAH_API_BASE_URL=http://127.0.0.1:8787`.
+
+## AI Call Backend
+
+The backend keeps private Twilio credentials out of the browser. Copy `backend/.env.example` to `backend/.env`, add your Twilio values, and set `TWILIO_DRY_RUN=false` when you are ready to place real calls.
+
+Required values:
+
+- `TWILIO_ACCOUNT_SID`
+- `TWILIO_AUTH_TOKEN`
+- `TWILIO_FROM_NUMBER`
+
+The local health check is available at `http://127.0.0.1:8787/health`.
 
 If you want a production bundle:
 

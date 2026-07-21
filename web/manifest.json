@@ -1,10 +1,10 @@
 {
-  "name": "Zyora AI",
-  "short_name": "Zyora",
+  "name": "Swarah AI",
+  "short_name": "Swarah",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#080314",
-  "theme_color": "#7B2FF7",
+  "background_color": "#F6F0E5",
+  "theme_color": "#66744A",
   "description": "A premium women safety web application built with Flutter Web.",
   "orientation": "portrait-primary"
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
 import '../models/emergency_contact.dart';
 import 'glass_panel.dart';
 
@@ -17,17 +18,25 @@ class ContactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedColor = isDark
+        ? AppColors.softWhite.withValues(alpha: 0.72)
+        : AppColors.mutedText;
+
     return GlassPanel(
       child: Row(
         children: [
           CircleAvatar(
             radius: 26,
-            backgroundColor: Colors.white.withValues(alpha: 0.12),
+            backgroundColor: AppColors.sage.withValues(alpha: 0.62),
             child: Text(
               contact.name.isEmpty
                   ? '?'
                   : contact.name.characters.first.toUpperCase(),
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                color: AppColors.olive,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -52,13 +61,12 @@ class ContactCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(999),
-                          color: const Color(
-                            0xFF7B2FF7,
-                          ).withValues(alpha: 0.18),
+                          color: AppColors.olive.withValues(alpha: 0.14),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Primary',
                           style: TextStyle(
+                            color: isDark ? AppColors.sage : AppColors.olive,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -72,9 +80,9 @@ class ContactCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   contact.phone,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.72),
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: mutedColor),
                 ),
               ],
             ),

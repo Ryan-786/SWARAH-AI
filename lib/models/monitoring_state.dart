@@ -14,6 +14,8 @@ class MonitoringState {
     required this.statusLabel,
     required this.keywordBurstCount,
     required this.countdownSeconds,
+    required this.contactResponseSeconds,
+    required this.awaitingContactResponse,
     required this.fakeCallerName,
     required this.safetyTimer,
     this.latestPlan,
@@ -28,6 +30,8 @@ class MonitoringState {
   final String statusLabel;
   final int keywordBurstCount;
   final int countdownSeconds;
+  final int contactResponseSeconds;
+  final bool awaitingContactResponse;
   final String fakeCallerName;
   final SafetyTimerState safetyTimer;
   final EmergencyDispatchPlan? latestPlan;
@@ -42,6 +46,8 @@ class MonitoringState {
     String? statusLabel,
     int? keywordBurstCount,
     int? countdownSeconds,
+    int? contactResponseSeconds,
+    bool? awaitingContactResponse,
     String? fakeCallerName,
     SafetyTimerState? safetyTimer,
     Object? latestPlan = _latestPlanUnset,
@@ -56,6 +62,10 @@ class MonitoringState {
       statusLabel: statusLabel ?? this.statusLabel,
       keywordBurstCount: keywordBurstCount ?? this.keywordBurstCount,
       countdownSeconds: countdownSeconds ?? this.countdownSeconds,
+      contactResponseSeconds:
+          contactResponseSeconds ?? this.contactResponseSeconds,
+      awaitingContactResponse:
+          awaitingContactResponse ?? this.awaitingContactResponse,
       fakeCallerName: fakeCallerName ?? this.fakeCallerName,
       safetyTimer: safetyTimer ?? this.safetyTimer,
       latestPlan: identical(latestPlan, _latestPlanUnset)
@@ -75,6 +85,8 @@ class MonitoringState {
       statusLabel: 'Safety mode standing by',
       keywordBurstCount: 0,
       countdownSeconds: 0,
+      contactResponseSeconds: 0,
+      awaitingContactResponse: false,
       fakeCallerName: 'Mom',
       safetyTimer: SafetyTimerState.inactive(),
     );

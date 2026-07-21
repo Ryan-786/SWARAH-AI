@@ -19,7 +19,7 @@ class AssistantRepository {
         id: _uuid.v4(),
         role: AssistantRole.assistant,
         text:
-            'I can help with safety plans, emergency guidance, and how to use Zyora AI when you are traveling alone.',
+            'I can help with safety plans, emergency guidance, and how to use Swarah AI when you are traveling alone.',
         createdAt: DateTime.now(),
       ),
       AssistantMessage(

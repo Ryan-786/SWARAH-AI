@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
+
 class AppSecondaryButton extends StatelessWidget {
   const AppSecondaryButton({
     super.key,
@@ -17,9 +19,13 @@ class AppSecondaryButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
+        foregroundColor: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.softWhite
+            : AppColors.cocoa,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.22)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        side: BorderSide(color: AppColors.cocoa.withValues(alpha: 0.26)),
+        backgroundColor: AppColors.cream.withValues(alpha: 0.28),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

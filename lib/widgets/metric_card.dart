@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
 import 'glass_panel.dart';
 
 class MetricCard extends StatelessWidget {
@@ -18,6 +19,11 @@ class MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedColor = isDark
+        ? AppColors.softWhite.withValues(alpha: 0.68)
+        : AppColors.mutedText;
+
     return GlassPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,9 +47,9 @@ class MetricCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               caption!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.white.withValues(alpha: 0.68),
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: mutedColor),
             ),
           ],
         ],

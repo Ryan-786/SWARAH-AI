@@ -29,7 +29,7 @@ class MapsScreen extends ConsumerWidget {
               const SectionTitle(
                 title: 'Current map state',
                 subtitle:
-                    'If the browser denies location access, Zyora AI falls back to a generic Google Maps handoff.',
+                    'If the browser denies location access, Swarah AI falls back to a generic Google Maps handoff.',
               ),
               const SizedBox(height: 18),
               GlassPanel(

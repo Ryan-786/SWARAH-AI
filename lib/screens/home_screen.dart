@@ -53,6 +53,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedColor = isDark
+        ? AppColors.softWhite.withValues(alpha: 0.72)
+        : AppColors.mutedText;
     final appState = ref.watch(appControllerProvider).valueOrNull;
     final contacts =
         ref.watch(contactsControllerProvider).valueOrNull ?? const [];
@@ -144,10 +148,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           const SizedBox(height: 8),
                           Text(
                             'Keyword: "${appState?.emergencyKeyword ?? 'Red Rose'}"',
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.72),
-                                ),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodyLarge?.copyWith(color: mutedColor),
                           ),
                           const SizedBox(height: 16),
                           Row(
@@ -186,10 +189,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           const SizedBox(height: 8),
                           Text(
                             monitor.transcript,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.72),
-                                ),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.copyWith(color: mutedColor),
                           ),
                         ],
                       ),
@@ -217,6 +219,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Expanded(
                     child: Text(
                       'Dispatching to emergency contacts in ${monitor.countdownSeconds} seconds.',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (monitor.awaitingContactResponse) ...[
+            const SizedBox(height: 18),
+            GlassPanel(
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  const Icon(Icons.contact_support_rounded),
+                  SizedBox(
+                    width: 640,
+                    child: Text(
+                      'Waiting ${monitor.contactResponseSeconds}s for a contact response before Swarah prepares an AI help call.',
+                    ),
+                  ),
+                  SizedBox(
+                    width: 230,
+                    child: AppSecondaryButton(
+                      label: 'Contact Responded',
+                      icon: Icons.check_circle_rounded,
+                      onPressed: () => ref
+                          .read(homeControllerProvider.notifier)
+                          .markContactResponded(),
                     ),
                   ),
                 ],
@@ -427,7 +458,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SectionTitle(
               title: 'Prepared dispatch plan',
               subtitle:
-                  'Browsers cannot silently place calls or send texts, so Zyora AI prepares every action in one place.',
+                  'Swarah AI prepares every urgent contact, message, and AI-call action in one place.',
             ),
             const SizedBox(height: 16),
             GlassPanel(

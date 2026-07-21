@@ -3,20 +3,28 @@ import 'package:flutter/material.dart';
 class AppColors {
   const AppColors._();
 
-  static const primary = Color(0xFF7B2FF7);
-  static const secondary = Color(0xFFF107A3);
-  static const background = Color(0xFFF8F9FF);
-  static const accent = Color(0xFF6C63FF);
-  static const midnight = Color(0xFF080314);
-  static const surfaceDark = Color(0xFF130A27);
-  static const softWhite = Color(0xFFF6F4FF);
-  static const success = Color(0xFF2ED08D);
-  static const warning = Color(0xFFFFB84D);
-  static const danger = Color(0xFFFF5D8F);
+  static const primary = Color(0xFF66744A);
+  static const secondary = Color(0xFFC08F5C);
+  static const background = Color(0xFFF6F0E5);
+  static const accent = Color(0xFFB86F52);
+  static const midnight = Color(0xFF25281C);
+  static const surfaceDark = Color(0xFF343322);
+  static const softWhite = Color(0xFFFFFAF1);
+  static const textDark = Color(0xFF2E2B22);
+  static const mutedText = Color(0xFF766E5E);
+  static const cream = Color(0xFFFFF8EA);
+  static const sage = Color(0xFFDDE3C6);
+  static const olive = Color(0xFF66744A);
+  static const clay = Color(0xFFB86F52);
+  static const cocoa = Color(0xFF6E4F3A);
+  static const success = Color(0xFF617A4D);
+  static const warning = Color(0xFFD59A43);
+  static const danger = Color(0xFFC85F55);
 
   static const gradient = [
-    Color(0xFF7B2FF7),
-    Color(0xFFA33AF8),
-    Color(0xFFF107A3),
+    Color(0xFFF6F0E5),
+    Color(0xFFDDE3C6),
+    Color(0xFFE6C8A5),
+    Color(0xFFC08F5C),
   ];
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
 import 'animated_gradient_background.dart';
 
 class AppPageScaffold extends StatelessWidget {
@@ -20,6 +21,10 @@ class AppPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final subtleTextColor = isDark
+        ? AppColors.softWhite.withValues(alpha: 0.72)
+        : AppColors.mutedText;
     final content = scrollable
         ? SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
@@ -76,9 +81,7 @@ class AppPageScaffold extends StatelessWidget {
                                               .textTheme
                                               .bodyLarge
                                               ?.copyWith(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.72,
-                                                ),
+                                                color: subtleTextColor,
                                               ),
                                         ),
                                       ],

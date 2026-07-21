@@ -1,4 +1,12 @@
-enum EmergencySeverity { contacts, police, ambulance, manual, timer, shake }
+enum EmergencySeverity {
+  contacts,
+  aiCall,
+  police,
+  ambulance,
+  manual,
+  timer,
+  shake,
+}
 
 class EmergencyEvent {
   const EmergencyEvent({

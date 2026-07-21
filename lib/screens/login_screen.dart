@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/constants/app_colors.dart';
 import '../features/app_controller.dart';
 import '../widgets/app_page_scaffold.dart';
 import '../widgets/app_primary_button.dart';
@@ -23,7 +24,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     text: 'Ava Sharma',
   );
   final TextEditingController _emailController = TextEditingController(
-    text: 'ava@zyora.app',
+    text: 'ava@swarah.app',
   );
 
   @override
@@ -41,6 +42,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedColor = isDark
+        ? AppColors.softWhite.withValues(alpha: 0.74)
+        : AppColors.mutedText;
+
     return AppPageScaffold(
       scrollable: false,
       child: Center(
@@ -67,10 +73,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           Text(
                             'The web version uses streamlined local sign-in flows so you can move quickly into permissions, voice training, and the live safety dashboard.',
                             style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(
-                                  height: 1.6,
-                                  color: Colors.white.withValues(alpha: 0.74),
-                                ),
+                                ?.copyWith(height: 1.6, color: mutedColor),
                           ),
                           const SizedBox(height: 24),
                           Wrap(
@@ -163,11 +166,14 @@ class _MiniBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        color: Colors.white.withValues(alpha: 0.08),
+        color: (isDark ? AppColors.sage : AppColors.olive).withValues(
+          alpha: isDark ? 0.10 : 0.12,
+        ),
       ),
       child: Text(label),
     );

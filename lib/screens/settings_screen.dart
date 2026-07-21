@@ -93,6 +93,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ref.read(appControllerProvider.notifier).updateTheme(value);
                   },
                 ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Browser notifications'),
+                  subtitle: const Text(
+                    'Receive web-safe safety alerts when the app prepares an emergency response.',
+                  ),
+                  value: appState?.notificationsEnabled ?? true,
+                  onChanged: (value) {
+                    ref
+                        .read(appControllerProvider.notifier)
+                        .updateNotifications(value);
+                  },
+                ),
                 DropdownButtonFormField<String>(
                   value: appState?.selectedLanguage ?? 'English',
                   items: const [

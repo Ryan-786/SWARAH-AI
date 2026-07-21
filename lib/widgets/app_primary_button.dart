@@ -22,9 +22,12 @@ class AppPrimaryButton extends StatelessWidget {
       onPressed: onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        disabledBackgroundColor: AppColors.cocoa.withValues(alpha: 0.18),
+        disabledForegroundColor: AppColors.cocoa.withValues(alpha: 0.44),
+        foregroundColor: AppColors.softWhite,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

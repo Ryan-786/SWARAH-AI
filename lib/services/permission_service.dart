@@ -38,7 +38,8 @@ class PermissionService {
           }
 
           final permission = await Geolocator.requestPermission();
-          final granted = permission == LocationPermission.always ||
+          final granted =
+              permission == LocationPermission.always ||
               permission == LocationPermission.whileInUse;
           return granted;
         } catch (_) {
@@ -65,7 +66,8 @@ class PermissionService {
       }
 
       final permission = await Geolocator.checkPermission();
-      final granted = permission == LocationPermission.always ||
+      final granted =
+          permission == LocationPermission.always ||
           permission == LocationPermission.whileInUse;
       return granted;
     } catch (_) {

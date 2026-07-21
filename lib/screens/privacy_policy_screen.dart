@@ -16,7 +16,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           'Clear handling notes for contacts, settings, and voice placeholders.',
       child: GlassPanel(
         child: Text(
-          'Zyora AI stores local preferences, emergency contacts, history, and a placeholder voice embedding in browser-backed local storage through Hive. No raw passwords are stored. The web build does not upload recordings or personal data unless you connect it to your own backend services.',
+          'Swarah AI stores local preferences, emergency contacts, history, and a placeholder voice embedding in browser-backed local storage through Hive. No raw passwords are stored. The web build does not upload recordings or personal data unless you connect it to your own backend services.',
         ),
       ),
     );

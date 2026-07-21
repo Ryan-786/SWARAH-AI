@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
+
 class GlassPanel extends StatelessWidget {
   const GlassPanel({
     super.key,
@@ -21,32 +23,46 @@ class GlassPanel extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
-              color: Colors.white.withValues(
-                alpha: theme.brightness == Brightness.dark ? 0.14 : 0.32,
-              ),
+              color:
+                  (theme.brightness == Brightness.dark
+                          ? AppColors.sage
+                          : AppColors.cocoa)
+                      .withValues(
+                        alpha: theme.brightness == Brightness.dark
+                            ? 0.16
+                            : 0.18,
+                      ),
             ),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Colors.white.withValues(
-                  alpha: theme.brightness == Brightness.dark ? 0.12 : 0.72,
-                ),
-                Colors.white.withValues(
-                  alpha: theme.brightness == Brightness.dark ? 0.06 : 0.48,
-                ),
+                (theme.brightness == Brightness.dark
+                        ? AppColors.surfaceDark
+                        : AppColors.cream)
+                    .withValues(
+                      alpha: theme.brightness == Brightness.dark ? 0.78 : 0.84,
+                    ),
+                (theme.brightness == Brightness.dark
+                        ? AppColors.midnight
+                        : AppColors.background)
+                    .withValues(
+                      alpha: theme.brightness == Brightness.dark ? 0.52 : 0.64,
+                    ),
               ],
             ),
             boxShadow: [
               BoxShadow(
-                blurRadius: 28,
-                offset: const Offset(0, 18),
-                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 30,
+                offset: const Offset(0, 16),
+                color: AppColors.cocoa.withValues(
+                  alpha: theme.brightness == Brightness.dark ? 0.24 : 0.10,
+                ),
               ),
             ],
           ),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 
 import '../core/constants/app_assets.dart';
+import '../core/constants/app_colors.dart';
 import '../features/app_controller.dart';
 import '../widgets/app_page_scaffold.dart';
 import '../widgets/app_primary_button.dart';
@@ -37,7 +38,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     (
       title: 'Web-safe fallback design',
       body:
-          'When browsers cannot place calls silently, Zyora AI prepares every urgent action instantly so you lose less time.',
+          'When browsers cannot place calls silently, Swarah AI prepares every urgent action instantly so you lose less time.',
     ),
   ];
 
@@ -56,6 +57,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedColor = isDark
+        ? AppColors.softWhite.withValues(alpha: 0.76)
+        : AppColors.mutedText;
+    final quietAccent = isDark
+        ? AppColors.sage.withValues(alpha: 0.26)
+        : AppColors.olive.withValues(alpha: 0.18);
+    final activeDot = isDark ? AppColors.sage : AppColors.olive;
+
     return AppPageScaffold(
       scrollable: false,
       child: Center(
@@ -116,9 +126,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                           .displaySmall
                                           ?.copyWith(
                                             fontWeight: FontWeight.w900,
-                                            color: Colors.white.withValues(
-                                              alpha: 0.18,
-                                            ),
+                                            color: quietAccent,
                                           ),
                                     ),
                                     const SizedBox(height: 18),
@@ -139,9 +147,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                           .bodyLarge
                                           ?.copyWith(
                                             height: 1.6,
-                                            color: Colors.white.withValues(
-                                              alpha: 0.76,
-                                            ),
+                                            color: mutedColor,
                                           ),
                                     ),
                                   ],
@@ -160,9 +166,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 margin: const EdgeInsets.only(right: 8),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(999),
-                                  color: Colors.white.withValues(
-                                    alpha: _currentPage == index ? 0.9 : 0.28,
-                                  ),
+                                  color: _currentPage == index
+                                      ? activeDot
+                                      : quietAccent,
                                 ),
                               ),
                             ),

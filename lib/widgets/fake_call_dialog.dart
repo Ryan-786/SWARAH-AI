@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
 import 'app_primary_button.dart';
 import 'app_secondary_button.dart';
 import 'glass_panel.dart';
@@ -16,6 +17,11 @@ class FakeCallDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedColor = isDark
+        ? AppColors.softWhite.withValues(alpha: 0.72)
+        : AppColors.mutedText;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(24),
@@ -37,9 +43,9 @@ class FakeCallDialog extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 'Incoming secure fake call',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.72),
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(color: mutedColor),
               ),
               const SizedBox(height: 28),
               AppPrimaryButton(

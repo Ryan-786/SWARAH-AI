@@ -52,7 +52,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             child: Column(
               children: [
                 AppTextField(
-                  label: 'Ask Zyora AI',
+                  label: 'Ask Swarah AI',
                   controller: _controller,
                   maxLines: 3,
                   prefixIcon: Icons.chat_bubble_rounded,

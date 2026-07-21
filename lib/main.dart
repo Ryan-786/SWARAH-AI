@@ -5,5 +5,5 @@ import 'app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: ZyoraApp()));
+  runApp(const ProviderScope(child: SwarahApp()));
 }

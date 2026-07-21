@@ -20,14 +20,48 @@ class AppTheme {
     );
 
     return base.copyWith(
-      textTheme: GoogleFonts.manropeTextTheme(base.textTheme).apply(
-        bodyColor: const Color(0xFF1B1230),
-        displayColor: const Color(0xFF1B1230),
-      ),
+      textTheme: GoogleFonts.manropeTextTheme(
+        base.textTheme,
+      ).apply(bodyColor: AppColors.textDark, displayColor: AppColors.textDark),
       cardTheme: const CardThemeData(
-        color: Colors.white,
+        color: AppColors.cream,
         elevation: 0,
         margin: EdgeInsets.zero,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.softWhite,
+          disabledBackgroundColor: AppColors.cocoa.withValues(alpha: 0.18),
+          disabledForegroundColor: AppColors.cocoa.withValues(alpha: 0.42),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.cocoa,
+          side: BorderSide(color: AppColors.cocoa.withValues(alpha: 0.24)),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        labelStyle: const TextStyle(color: AppColors.mutedText),
+        hintStyle: TextStyle(color: AppColors.mutedText.withValues(alpha: 0.7)),
+        prefixIconColor: AppColors.olive,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.cream.withValues(alpha: 0.94),
+        indicatorColor: AppColors.sage,
+        labelTextStyle: WidgetStateProperty.all(
+          GoogleFonts.manrope(fontWeight: FontWeight.w700),
+        ),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: AppColors.cream.withValues(alpha: 0.72),
+        indicatorColor: AppColors.sage,
+        selectedIconTheme: const IconThemeData(color: AppColors.olive),
+        selectedLabelTextStyle: GoogleFonts.manrope(
+          color: AppColors.textDark,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
@@ -37,7 +71,7 @@ class AppTheme {
         titleTextStyle: GoogleFonts.manrope(
           fontSize: 20,
           fontWeight: FontWeight.w700,
-          color: const Color(0xFF1B1230),
+          color: AppColors.textDark,
         ),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -71,9 +105,48 @@ class AppTheme {
         displayColor: AppColors.softWhite,
       ),
       cardTheme: CardThemeData(
-        color: Colors.white.withValues(alpha: 0.08),
+        color: AppColors.surfaceDark.withValues(alpha: 0.72),
         elevation: 0,
         margin: EdgeInsets.zero,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.sage,
+          foregroundColor: AppColors.midnight,
+          disabledBackgroundColor: AppColors.softWhite.withValues(alpha: 0.14),
+          disabledForegroundColor: AppColors.softWhite.withValues(alpha: 0.38),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.softWhite,
+          side: BorderSide(color: AppColors.sage.withValues(alpha: 0.34)),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        labelStyle: TextStyle(
+          color: AppColors.softWhite.withValues(alpha: 0.76),
+        ),
+        hintStyle: TextStyle(
+          color: AppColors.softWhite.withValues(alpha: 0.54),
+        ),
+        prefixIconColor: AppColors.sage,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.midnight.withValues(alpha: 0.94),
+        indicatorColor: AppColors.olive,
+        labelTextStyle: WidgetStateProperty.all(
+          GoogleFonts.manrope(fontWeight: FontWeight.w700),
+        ),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: AppColors.midnight.withValues(alpha: 0.72),
+        indicatorColor: AppColors.olive,
+        selectedIconTheme: const IconThemeData(color: AppColors.sage),
+        selectedLabelTextStyle: GoogleFonts.manrope(
+          color: AppColors.softWhite,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,

@@ -4,6 +4,7 @@ import '../models/app_permission.dart';
 import '../models/app_state.dart';
 import '../models/emergency_event.dart';
 import '../repository/settings_repository.dart';
+import '../services/auth_service.dart';
 import '../services/permission_service.dart';
 
 final appControllerProvider = AsyncNotifierProvider<AppController, AppState>(
@@ -13,17 +14,28 @@ final appControllerProvider = AsyncNotifierProvider<AppController, AppState>(
 class AppController extends AsyncNotifier<AppState> {
   late final SettingsRepository _repository;
   late final PermissionService _permissionService;
+  late final AuthService _authService;
 
   @override
   Future<AppState> build() async {
     _repository = ref.read(settingsRepositoryProvider);
     _permissionService = ref.read(permissionServiceProvider);
+    _authService = AuthService();
 
     final saved = await _repository.loadAppState();
+    final session = await _authService.loadCurrentSession();
     final hydratedPermissions = await _permissionService.bootstrapPermissions(
       cachedPermissions: saved.permissions,
     );
-    final hydrated = saved.copyWith(permissions: hydratedPermissions);
+    final hydrated = saved.copyWith(
+      permissions: hydratedPermissions,
+      isAuthenticated: session?.isAuthenticated ?? saved.isAuthenticated,
+      displayName: session?.displayName ?? saved.displayName,
+      email: session?.email ?? saved.email,
+      lastKnownStatus: session?.isAuthenticated == true
+          ? 'Signed in and synced'
+          : saved.lastKnownStatus,
+    );
     await _repository.saveAppState(hydrated);
     return hydrated;
   }
@@ -33,11 +45,16 @@ class AppController extends AsyncNotifier<AppState> {
   }
 
   Future<void> signInWithGoogle() async {
+    final session = await _authService.signIn(
+      displayName: 'Ava Sharma',
+      email: 'ava@swarah.app',
+      provider: 'google',
+    );
     await _persist(
       (current) => current.copyWith(
         isAuthenticated: true,
-        displayName: 'Ava Sharma',
-        email: 'ava@zyora.app',
+        displayName: session.displayName,
+        email: session.email,
         lastKnownStatus: 'Signed in with Google',
       ),
     );
@@ -47,11 +64,16 @@ class AppController extends AsyncNotifier<AppState> {
     required String displayName,
     required String email,
   }) async {
+    final session = await _authService.signIn(
+      displayName: displayName,
+      email: email,
+      provider: 'email',
+    );
     await _persist(
       (current) => current.copyWith(
         isAuthenticated: true,
-        displayName: displayName,
-        email: email,
+        displayName: session.displayName,
+        email: session.email,
         lastKnownStatus: 'Signed in with email',
       ),
     );
@@ -135,6 +157,12 @@ class AppController extends AsyncNotifier<AppState> {
   Future<void> updateTheme(bool darkModeEnabled) async {
     await _persist(
       (current) => current.copyWith(darkModeEnabled: darkModeEnabled),
+    );
+  }
+
+  Future<void> updateNotifications(bool enabled) async {
+    await _persist(
+      (current) => current.copyWith(notificationsEnabled: enabled),
     );
   }
 

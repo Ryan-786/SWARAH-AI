@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
+
 class SosPulseButton extends StatefulWidget {
   const SosPulseButton({super.key, required this.onPressed});
 
@@ -40,13 +42,13 @@ class _SosPulseButtonState extends State<SosPulseButton>
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF7B2FF7), Color(0xFFF107A3)],
+                  colors: [AppColors.danger, AppColors.clay],
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFF107A3).withValues(alpha: 0.36),
+                    color: AppColors.danger.withValues(alpha: 0.26),
                     blurRadius: 36 + (_controller.value * 24),
-                    spreadRadius: 8 + (_controller.value * 10),
+                    spreadRadius: 6 + (_controller.value * 8),
                   ),
                 ],
               ),

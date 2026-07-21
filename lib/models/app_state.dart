@@ -12,6 +12,7 @@ class AppState {
     required this.isOwnerVerified,
     required this.darkModeEnabled,
     required this.backgroundProtectionEnabled,
+    required this.notificationsEnabled,
     required this.displayName,
     required this.email,
     required this.emergencyKeyword,
@@ -35,6 +36,7 @@ class AppState {
   final bool isOwnerVerified;
   final bool darkModeEnabled;
   final bool backgroundProtectionEnabled;
+  final bool notificationsEnabled;
   final String displayName;
   final String email;
   final String emergencyKeyword;
@@ -72,6 +74,7 @@ class AppState {
     bool? isOwnerVerified,
     bool? darkModeEnabled,
     bool? backgroundProtectionEnabled,
+    bool? notificationsEnabled,
     String? displayName,
     String? email,
     String? emergencyKeyword,
@@ -98,6 +101,7 @@ class AppState {
       darkModeEnabled: darkModeEnabled ?? this.darkModeEnabled,
       backgroundProtectionEnabled:
           backgroundProtectionEnabled ?? this.backgroundProtectionEnabled,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       displayName: displayName ?? this.displayName,
       email: email ?? this.email,
       emergencyKeyword: emergencyKeyword ?? this.emergencyKeyword,
@@ -124,6 +128,7 @@ class AppState {
       'isOwnerVerified': isOwnerVerified,
       'darkModeEnabled': darkModeEnabled,
       'backgroundProtectionEnabled': backgroundProtectionEnabled,
+      'notificationsEnabled': notificationsEnabled,
       'displayName': displayName,
       'email': email,
       'emergencyKeyword': emergencyKeyword,
@@ -154,8 +159,9 @@ class AppState {
       darkModeEnabled: json['darkModeEnabled'] as bool? ?? true,
       backgroundProtectionEnabled:
           json['backgroundProtectionEnabled'] as bool? ?? false,
-      displayName: json['displayName'] as String? ?? 'Zyora User',
-      email: json['email'] as String? ?? 'user@zyora.ai',
+      notificationsEnabled: json['notificationsEnabled'] as bool? ?? true,
+      displayName: json['displayName'] as String? ?? 'Swarah User',
+      email: json['email'] as String? ?? 'user@swarah.ai',
       emergencyKeyword: json['emergencyKeyword'] as String? ?? 'Help Me',
       selectedLanguage: json['selectedLanguage'] as String? ?? 'English',
       voiceSensitivity: (json['voiceSensitivity'] as num?)?.toDouble() ?? 0.72,
@@ -191,10 +197,11 @@ class AppState {
       voiceProfileRegistered: false,
       isBiometricLoginEnabled: false,
       isOwnerVerified: false,
-      darkModeEnabled: true,
+      darkModeEnabled: false,
       backgroundProtectionEnabled: false,
+      notificationsEnabled: true,
       displayName: 'Ava Sharma',
-      email: 'ava@zyora.app',
+      email: 'ava@swarah.app',
       emergencyKeyword: 'Red Rose',
       selectedLanguage: 'English',
       voiceSensitivity: 0.72,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
 import '../models/app_permission.dart';
 import 'glass_panel.dart';
 
@@ -30,9 +31,11 @@ class PermissionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = permission.isGranted
-        ? const Color(0xFF2ED08D)
-        : const Color(0xFFFFB84D);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedColor = isDark
+        ? AppColors.softWhite.withValues(alpha: 0.68)
+        : AppColors.mutedText;
+    final color = permission.isGranted ? AppColors.success : AppColors.warning;
 
     return GlassPanel(
       child: Row(
@@ -63,9 +66,9 @@ class PermissionTile extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   permission.helperText,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.68),
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: mutedColor),
                 ),
               ],
             ),

@@ -11,12 +11,12 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const AppPageScaffold(
-      title: 'About Zyora AI',
+      title: 'About Swarah AI',
       subtitle:
           'A premium women safety workspace designed for clarity under pressure.',
       child: GlassPanel(
         child: Text(
-          'Zyora AI combines voice setup, SOS preparation, live location sharing, safety timers, history, and guidance into a polished Flutter Web experience. This build prioritizes clean architecture and web-safe fallbacks where browsers cannot match native emergency behaviors.',
+          'Swarah AI combines voice setup, SOS preparation, live location sharing, safety timers, history, and guidance into a polished Flutter Web experience. This build prioritizes clean architecture and web-safe fallbacks where browsers cannot match native emergency behaviors.',
         ),
       ),
     );

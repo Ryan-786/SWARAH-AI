@@ -40,9 +40,10 @@ class EmergencyService {
     final locationLabel = snapshot?.addressLabel ?? 'Location unavailable';
     final actionLabel = _actionLabelFor(severity);
     final notifiedPeople = _notifiedPeopleFor(severity, contacts, appState);
-    final shareMessage = AppCopy.emergencyTemplate.replaceAll(
-      '{mapUrl}',
-      mapUrl,
+    final shareMessage = _shareMessageFor(
+      severity: severity,
+      appState: appState,
+      mapUrl: mapUrl,
     );
 
     final actions = <DispatchAction>[
@@ -84,6 +85,8 @@ class EmergencyService {
     switch (severity) {
       case EmergencySeverity.contacts:
         return 'Emergency contacts alert';
+      case EmergencySeverity.aiCall:
+        return 'AI call escalation to contacts';
       case EmergencySeverity.police:
         return 'Police dispatch escalation';
       case EmergencySeverity.ambulance:
@@ -104,6 +107,7 @@ class EmergencyService {
   ) {
     switch (severity) {
       case EmergencySeverity.contacts:
+      case EmergencySeverity.aiCall:
       case EmergencySeverity.manual:
       case EmergencySeverity.timer:
       case EmergencySeverity.shake:
@@ -149,6 +153,35 @@ class EmergencyService {
       );
     }
 
+    if (severity == EmergencySeverity.aiCall && contacts.isNotEmpty) {
+      final primaryContacts = [
+        ...contacts.where((contact) => contact.isPrimary),
+        ...contacts.where((contact) => !contact.isPrimary),
+      ];
+
+      for (final contact in primaryContacts) {
+        actions.add(
+          DispatchAction(
+            label: 'Start AI Call to ${contact.name}',
+            url: 'tel:${contact.phone}',
+            description:
+                'Open a call to ${contact.name}; Swarah AI reads the help script aloud.',
+          ),
+        );
+        actions.add(
+          DispatchAction(
+            label: 'Send AI Script to ${contact.name}',
+            url:
+                'sms:${contact.phone}?body=${Uri.encodeComponent(shareMessage)}',
+            description:
+                'Send the no-response help script and live location link.',
+          ),
+        );
+      }
+
+      return actions;
+    }
+
     for (final contact in contacts) {
       actions.add(
         DispatchAction(
@@ -169,5 +202,22 @@ class EmergencyService {
     }
 
     return actions;
+  }
+
+  String _shareMessageFor({
+    required EmergencySeverity severity,
+    required AppState appState,
+    required String mapUrl,
+  }) {
+    if (severity == EmergencySeverity.aiCall) {
+      final userName = appState.displayName.trim().isEmpty
+          ? 'the Swarah AI user'
+          : appState.displayName.trim();
+      return AppCopy.aiCallTemplate
+          .replaceAll('{userName}', userName)
+          .replaceAll('{mapUrl}', mapUrl);
+    }
+
+    return AppCopy.emergencyTemplate.replaceAll('{mapUrl}', mapUrl);
   }
 }

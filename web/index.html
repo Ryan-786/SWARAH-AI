@@ -6,14 +6,14 @@
     <meta content="IE=Edge" http-equiv="X-UA-Compatible" />
     <meta
       name="description"
-      content="Zyora AI is a premium women safety web app with SOS dispatch, live location, voice verification flows, and safety guidance."
+      content="Swarah AI is a premium women safety web app with SOS dispatch, live location, voice verification flows, and safety guidance."
     />
-    <meta name="theme-color" content="#7B2FF7" />
+    <meta name="theme-color" content="#66744A" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Zyora AI" />
+    <meta name="apple-mobile-web-app-title" content="Swarah AI" />
     <link rel="manifest" href="manifest.json" />
-    <title>Zyora AI</title>
+    <title>Swarah AI</title>
     <style>
       html,
       body {
@@ -21,8 +21,8 @@
         height: 100%;
         margin: 0;
         overflow: hidden;
-        background: radial-gradient(circle at top, #24104a 0%, #0d0718 48%, #05030b 100%);
-        color: #ffffff;
+        background: linear-gradient(135deg, #fff8ea 0%, #f6f0e5 42%, #dde3c6 100%);
+        color: #2e2b22;
         font-family: "Segoe UI", sans-serif;
       }
 
@@ -31,17 +31,19 @@
         inset: 0;
         display: grid;
         place-items: center;
-        background: radial-gradient(circle at top, rgba(123, 47, 247, 0.2), transparent 55%);
+        background:
+          linear-gradient(145deg, rgba(102, 116, 74, 0.18), transparent 48%),
+          linear-gradient(315deg, rgba(192, 143, 92, 0.20), transparent 52%);
       }
 
       .loading-card {
         width: min(92vw, 420px);
         padding: 32px;
         border-radius: 28px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(110, 79, 58, 0.18);
+        background: rgba(255, 248, 234, 0.78);
         backdrop-filter: blur(20px);
-        box-shadow: 0 18px 80px rgba(97, 39, 178, 0.35);
+        box-shadow: 0 18px 70px rgba(110, 79, 58, 0.16);
         text-align: center;
       }
 
@@ -50,8 +52,8 @@
         height: 96px;
         margin: 0 auto 18px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #7b2ff7, #f107a3);
-        box-shadow: 0 0 0 0 rgba(241, 7, 163, 0.55);
+        background: linear-gradient(135deg, #66744a, #c08f5c);
+        box-shadow: 0 0 0 0 rgba(102, 116, 74, 0.34);
         animation: pulse 2s infinite;
       }
 
@@ -65,21 +67,21 @@
       .subtitle {
         font-size: 15px;
         line-height: 1.6;
-        color: rgba(255, 255, 255, 0.72);
+        color: rgba(46, 43, 34, 0.68);
       }
 
       @keyframes pulse {
         0% {
           transform: scale(0.98);
-          box-shadow: 0 0 0 0 rgba(241, 7, 163, 0.48);
+          box-shadow: 0 0 0 0 rgba(102, 116, 74, 0.34);
         }
         70% {
           transform: scale(1);
-          box-shadow: 0 0 0 28px rgba(241, 7, 163, 0);
+          box-shadow: 0 0 0 28px rgba(102, 116, 74, 0);
         }
         100% {
           transform: scale(0.98);
-          box-shadow: 0 0 0 0 rgba(241, 7, 163, 0);
+          box-shadow: 0 0 0 0 rgba(102, 116, 74, 0);
         }
       }
     </style>
@@ -88,7 +90,7 @@
     <div id="loading">
       <div class="loading-card">
         <div class="pulse"></div>
-        <div class="title">Zyora AI</div>
+        <div class="title">Swarah AI</div>
         <div class="subtitle">
           Preparing your premium safety workspace with location tools, voice workflows, and emergency dispatch.
         </div>

@@ -6,6 +6,7 @@ import '../../models/app_state.dart';
 import '../../models/emergency_event.dart';
 import '../../models/monitoring_state.dart';
 import '../../models/safety_timer_state.dart';
+import '../../services/ai_call_service.dart';
 import '../../services/emergency_service.dart';
 import '../../services/speech_detection_service.dart';
 import '../app_controller.dart';
@@ -16,14 +17,18 @@ final homeControllerProvider =
     NotifierProvider<HomeController, MonitoringState>(HomeController.new);
 
 class HomeController extends Notifier<MonitoringState> {
+  static const int _contactResponseWindowSeconds = 15;
+
   Timer? _countdownTimer;
   Timer? _safetyTimer;
+  Timer? _contactResponseTimer;
 
   @override
   MonitoringState build() {
     ref.onDispose(() {
       _countdownTimer?.cancel();
       _safetyTimer?.cancel();
+      _contactResponseTimer?.cancel();
       ref.read(speechDetectionServiceProvider).stopListening();
     });
     return MonitoringState.initial();
@@ -128,6 +133,15 @@ class HomeController extends Notifier<MonitoringState> {
     state = state.copyWith(latestPlan: null);
   }
 
+  void markContactResponded() {
+    _contactResponseTimer?.cancel();
+    state = state.copyWith(
+      awaitingContactResponse: false,
+      contactResponseSeconds: 0,
+      statusLabel: 'Contact response received',
+    );
+  }
+
   Future<void> _handleKeywordBurst(int count, String transcript) async {
     state = state.copyWith(
       transcript: transcript,
@@ -177,9 +191,14 @@ class HomeController extends Notifier<MonitoringState> {
     String triggerSource,
   ) async {
     _countdownTimer?.cancel();
+    if (severity != EmergencySeverity.contacts) {
+      _contactResponseTimer?.cancel();
+    }
     state = state.copyWith(
       countdownSeconds: 0,
       isDispatching: true,
+      awaitingContactResponse: false,
+      contactResponseSeconds: 0,
       statusLabel: 'Preparing dispatch plan...',
     );
 
@@ -200,12 +219,55 @@ class HomeController extends Notifier<MonitoringState> {
         .read(appControllerProvider.notifier)
         .registerEmergency(plan.event);
 
+    var nextStatusLabel = '${plan.event.actionLabel} ready';
+    if (severity == EmergencySeverity.aiCall) {
+      final callResult = await ref
+          .read(aiCallServiceProvider)
+          .placeEmergencyCalls(plan: plan, contacts: contacts);
+      nextStatusLabel = callResult.message;
+    }
+
     state = state.copyWith(
       isDispatching: false,
       isRecording: true,
       latestPlan: plan,
       keywordBurstCount: 0,
-      statusLabel: '${plan.event.actionLabel} ready',
+      statusLabel: nextStatusLabel,
     );
+
+    if (severity == EmergencySeverity.contacts) {
+      _startContactResponseWindow();
+    }
+  }
+
+  void _startContactResponseWindow() {
+    _contactResponseTimer?.cancel();
+    var remaining = _contactResponseWindowSeconds;
+    state = state.copyWith(
+      awaitingContactResponse: true,
+      contactResponseSeconds: remaining,
+      statusLabel: 'Waiting for contact response',
+    );
+
+    _contactResponseTimer = Timer.periodic(const Duration(seconds: 1), (
+      timer,
+    ) async {
+      remaining -= 1;
+      if (remaining <= 0) {
+        timer.cancel();
+        state = state.copyWith(
+          awaitingContactResponse: false,
+          contactResponseSeconds: 0,
+          statusLabel: 'No contact response. Preparing AI call...',
+        );
+        await _dispatch(
+          EmergencySeverity.aiCall,
+          'No contact response after keyword alert',
+        );
+        return;
+      }
+
+      state = state.copyWith(contactResponseSeconds: remaining);
+    });
   }
 }
