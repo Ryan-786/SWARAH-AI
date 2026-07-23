@@ -162,19 +162,11 @@ class EmergencyService {
       for (final contact in primaryContacts) {
         actions.add(
           DispatchAction(
-            label: 'Start AI Call to ${contact.name}',
-            url: 'tel:${contact.phone}',
+            label: 'AI call to ${contact.name}',
+            url: '',
             description:
-                'Open a call to ${contact.name}; Swarah AI reads the help script aloud.',
-          ),
-        );
-        actions.add(
-          DispatchAction(
-            label: 'Send AI Script to ${contact.name}',
-            url:
-                'sms:${contact.phone}?body=${Uri.encodeComponent(shareMessage)}',
-            description:
-                'Send the no-response help script and live location link.',
+                'Automatically sent by the Swarah AI backend after no contact response.',
+            isAutomatic: true,
           ),
         );
       }
@@ -185,18 +177,11 @@ class EmergencyService {
     for (final contact in contacts) {
       actions.add(
         DispatchAction(
-          label: 'Call ${contact.name}',
-          url: 'tel:${contact.phone}',
+          label: 'SMS alert to ${contact.name}',
+          url: '',
           description:
-              'Start a direct call to ${contact.relationship.toLowerCase()}.',
-        ),
-      );
-      actions.add(
-        DispatchAction(
-          label: 'Message ${contact.name}',
-          url: 'sms:${contact.phone}?body=${Uri.encodeComponent(shareMessage)}',
-          description:
-              'Open a prefilled emergency message for ${contact.name}.',
+              'Automatically sent by the Swarah AI backend with the location link.',
+          isAutomatic: true,
         ),
       );
     }

@@ -16,18 +16,27 @@ class ContactsRepository {
   final StorageService _storage;
 
   static const _key = 'contacts';
+  static const _wrongRyanNumbers = {'+917985895744', '+18887917125'};
+  static const _verifiedRyanNumber = '+917985898744';
 
   Future<List<EmergencyContact>> loadContacts() async {
     final raw = _storage.box(StorageService.contactsBoxName).get(_key);
     if (raw is String && raw.isNotEmpty) {
       final decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded
+      final contacts = decoded
           .map(
             (entry) => EmergencyContact.fromJson(
               Map<String, dynamic>.from(entry as Map),
             ),
           )
           .toList();
+
+      final correctedContacts = _correctVerifiedNumbers(contacts);
+      if (!_sameContacts(contacts, correctedContacts)) {
+        await saveContacts(correctedContacts);
+      }
+
+      return correctedContacts;
     }
 
     return const [];
@@ -38,5 +47,34 @@ class ContactsRepository {
     await _storage
         .box(StorageService.contactsBoxName)
         .put(_key, jsonEncode(payload));
+  }
+
+  List<EmergencyContact> _correctVerifiedNumbers(
+    List<EmergencyContact> contacts,
+  ) {
+    return contacts
+        .map(
+          (contact) => _wrongRyanNumbers.contains(contact.phone.trim())
+              ? contact.copyWith(phone: _verifiedRyanNumber)
+              : contact,
+        )
+        .toList();
+  }
+
+  bool _sameContacts(
+    List<EmergencyContact> contacts,
+    List<EmergencyContact> correctedContacts,
+  ) {
+    if (contacts.length != correctedContacts.length) {
+      return false;
+    }
+
+    for (var index = 0; index < contacts.length; index += 1) {
+      if (contacts[index].phone != correctedContacts[index].phone) {
+        return false;
+      }
+    }
+
+    return true;
   }
 }

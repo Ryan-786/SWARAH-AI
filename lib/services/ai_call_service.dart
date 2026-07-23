@@ -18,6 +18,57 @@ class AiCallService {
     defaultValue: 'http://127.0.0.1:8787',
   );
 
+  Future<AiCallResult> sendEmergencyMessages({
+    required EmergencyDispatchPlan plan,
+    required List<EmergencyContact> contacts,
+  }) async {
+    if (contacts.isEmpty) {
+      return const AiCallResult(
+        sent: false,
+        message: 'No emergency contacts available for message alert.',
+      );
+    }
+
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$_apiBaseUrl/api/emergency-alert'),
+            headers: const {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'eventId': plan.event.id,
+              'message': plan.shareMessage,
+              'mapUrl': plan.event.mapUrl,
+              'locationLabel': plan.event.locationLabel,
+              'contacts': _contactsPayload(contacts),
+            }),
+          )
+          .timeout(const Duration(seconds: 12));
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      final ok = decoded['ok'] == true;
+      if (!ok) {
+        return AiCallResult(
+          sent: false,
+          message: decoded['error']?.toString() ?? 'Message alert failed.',
+        );
+      }
+
+      final messages = decoded['messages'] as List<dynamic>? ?? const [];
+      final dryRun = decoded['dryRun'] == true;
+      return AiCallResult(
+        sent: true,
+        message: dryRun
+            ? 'Emergency message dry run prepared for ${messages.length} contact(s).'
+            : 'Emergency message sent to ${messages.length} contact(s).',
+      );
+    } catch (error) {
+      return AiCallResult(
+        sent: false,
+        message: 'Message backend unavailable: $error',
+      );
+    }
+  }
+
   Future<AiCallResult> placeEmergencyCalls({
     required EmergencyDispatchPlan plan,
     required List<EmergencyContact> contacts,
@@ -36,19 +87,10 @@ class AiCallService {
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode({
               'eventId': plan.event.id,
-              'script': plan.shareMessage,
+              'script': _callScript(plan),
               'mapUrl': plan.event.mapUrl,
               'locationLabel': plan.event.locationLabel,
-              'contacts': contacts
-                  .map(
-                    (contact) => {
-                      'name': contact.name,
-                      'phone': contact.phone,
-                      'relationship': contact.relationship,
-                      'isPrimary': contact.isPrimary,
-                    },
-                  )
-                  .toList(),
+              'contacts': _contactsPayload(contacts),
             }),
           )
           .timeout(const Duration(seconds: 12));
@@ -76,6 +118,31 @@ class AiCallService {
         message: 'AI call backend unavailable: $error',
       );
     }
+  }
+
+  List<Map<String, Object>> _contactsPayload(List<EmergencyContact> contacts) {
+    return contacts
+        .map(
+          (contact) => {
+            'name': contact.name,
+            'phone': contact.phone,
+            'relationship': contact.relationship,
+            'isPrimary': contact.isPrimary,
+          },
+        )
+        .toList();
+  }
+
+  String _callScript(EmergencyDispatchPlan plan) {
+    final location = plan.event.locationLabel.trim().isEmpty
+        ? 'their shared live location'
+        : plan.event.locationLabel.trim();
+
+    return 'This is an automated emergency call from Swarah AI. '
+        'The user may need urgent help. '
+        'Their current location is $location. '
+        'Open this live map link for directions: ${plan.event.mapUrl}. '
+        'Please contact them immediately or send help to this location.';
   }
 }
 

@@ -17,7 +17,7 @@ final homeControllerProvider =
     NotifierProvider<HomeController, MonitoringState>(HomeController.new);
 
 class HomeController extends Notifier<MonitoringState> {
-  static const int _contactResponseWindowSeconds = 15;
+  static const int _contactResponseWindowSeconds = 20;
 
   Timer? _countdownTimer;
   Timer? _safetyTimer;
@@ -58,7 +58,7 @@ class HomeController extends Notifier<MonitoringState> {
 
     final appState =
         ref.read(appControllerProvider).value ?? AppState.initial();
-    await ref
+    final started = await ref
         .read(speechDetectionServiceProvider)
         .startListening(
           keyword: appState.emergencyKeyword,
@@ -67,6 +67,16 @@ class HomeController extends Notifier<MonitoringState> {
             state = state.copyWith(transcript: transcript);
           },
         );
+
+    if (!started) {
+      state = state.copyWith(
+        isListening: false,
+        statusLabel:
+            'Microphone could not start. Allow mic access, then press Start Listening again.',
+      );
+      return;
+    }
+
     state = state.copyWith(
       isListening: true,
       statusLabel: 'Listening for "${appState.emergencyKeyword}"',
@@ -150,7 +160,12 @@ class HomeController extends Notifier<MonitoringState> {
     );
 
     if (count == 1) {
-      _beginCountdown();
+      _countdownTimer?.cancel();
+      state = state.copyWith(
+        countdownSeconds: 0,
+        statusLabel: 'Keyword heard once. Sending emergency message now...',
+      );
+      await _dispatch(EmergencySeverity.contacts, 'Keyword heard once');
       return;
     }
 
@@ -163,27 +178,6 @@ class HomeController extends Notifier<MonitoringState> {
       EmergencySeverity.ambulance,
       'Keyword repeated three times',
     );
-  }
-
-  void _beginCountdown() {
-    _countdownTimer?.cancel();
-    var remaining = 3;
-    state = state.copyWith(
-      countdownSeconds: remaining,
-      statusLabel: 'Contacts alert starts in 3 seconds',
-    );
-
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
-      remaining -= 1;
-      if (remaining <= 0) {
-        timer.cancel();
-        state = state.copyWith(countdownSeconds: 0);
-        await _dispatch(EmergencySeverity.contacts, 'Keyword heard once');
-        return;
-      }
-
-      state = state.copyWith(countdownSeconds: remaining);
-    });
   }
 
   Future<void> _dispatch(
@@ -220,7 +214,12 @@ class HomeController extends Notifier<MonitoringState> {
         .registerEmergency(plan.event);
 
     var nextStatusLabel = '${plan.event.actionLabel} ready';
-    if (severity == EmergencySeverity.aiCall) {
+    if (severity == EmergencySeverity.contacts) {
+      final messageResult = await ref
+          .read(aiCallServiceProvider)
+          .sendEmergencyMessages(plan: plan, contacts: contacts);
+      nextStatusLabel = messageResult.message;
+    } else if (severity == EmergencySeverity.aiCall) {
       final callResult = await ref
           .read(aiCallServiceProvider)
           .placeEmergencyCalls(plan: plan, contacts: contacts);
@@ -236,17 +235,17 @@ class HomeController extends Notifier<MonitoringState> {
     );
 
     if (severity == EmergencySeverity.contacts) {
-      _startContactResponseWindow();
+      _startContactResponseWindow(previousStatus: nextStatusLabel);
     }
   }
 
-  void _startContactResponseWindow() {
+  void _startContactResponseWindow({required String previousStatus}) {
     _contactResponseTimer?.cancel();
     var remaining = _contactResponseWindowSeconds;
     state = state.copyWith(
       awaitingContactResponse: true,
       contactResponseSeconds: remaining,
-      statusLabel: 'Waiting for contact response',
+      statusLabel: '$previousStatus Waiting 20s for contact response.',
     );
 
     _contactResponseTimer = Timer.periodic(const Duration(seconds: 1), (

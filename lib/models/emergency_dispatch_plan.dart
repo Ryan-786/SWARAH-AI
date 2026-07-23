@@ -5,11 +5,13 @@ class DispatchAction {
     required this.label,
     required this.url,
     required this.description,
+    this.isAutomatic = false,
   });
 
   final String label;
   final String url;
   final String description;
+  final bool isAutomatic;
 }
 
 class EmergencyDispatchPlan {

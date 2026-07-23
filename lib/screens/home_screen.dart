@@ -237,7 +237,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   SizedBox(
                     width: 640,
                     child: Text(
-                      'Waiting ${monitor.contactResponseSeconds}s for a contact response before Swarah prepares an AI help call.',
+                      'Waiting ${monitor.contactResponseSeconds}s for a contact response before Swarah sends an AI voice call.',
                     ),
                   ),
                   SizedBox(
@@ -479,19 +479,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     runSpacing: 12,
                     children: monitor.latestPlan!.actions
                         .map(
-                          (action) => FilledButton.tonalIcon(
-                            onPressed: () async {
-                              final uri = Uri.tryParse(action.url);
-                              if (uri != null) {
-                                await launchUrl(
-                                  uri,
-                                  webOnlyWindowName: '_blank',
-                                );
-                              }
-                            },
-                            icon: const Icon(Icons.open_in_new_rounded),
-                            label: Text(action.label),
-                          ),
+                          (action) => action.isAutomatic
+                              ? Tooltip(
+                                  message: action.description,
+                                  child: Chip(
+                                    avatar: const Icon(
+                                      Icons.cloud_done_rounded,
+                                      size: 18,
+                                    ),
+                                    label: Text(action.label),
+                                  ),
+                                )
+                              : FilledButton.tonalIcon(
+                                  onPressed: () async {
+                                    final uri = Uri.tryParse(action.url);
+                                    if (uri != null) {
+                                      await launchUrl(
+                                        uri,
+                                        webOnlyWindowName: '_blank',
+                                      );
+                                    }
+                                  },
+                                  icon: const Icon(Icons.open_in_new_rounded),
+                                  label: Text(action.label),
+                                ),
                         )
                         .toList(),
                   ),

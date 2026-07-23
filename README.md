@@ -59,15 +59,16 @@ lib/
 3. Start the call backend with `node backend/server.js`.
 4. Start the app with `flutter run -d chrome --dart-define=SWARAH_API_BASE_URL=http://127.0.0.1:8787`.
 
-## AI Call Backend
+## Emergency SMS And AI Call Backend
 
-The backend keeps private Twilio credentials out of the browser. Copy `backend/.env.example` to `backend/.env`, add your Twilio values, and set `TWILIO_DRY_RUN=false` when you are ready to place real calls.
+The backend keeps private Twilio credentials out of the browser. Copy `backend/.env.example` to `backend/.env`, add your Twilio values, and set `TWILIO_DRY_RUN=false` when you are ready to send real SMS messages and place real calls.
 
 Required values:
 
 - `TWILIO_ACCOUNT_SID`
 - `TWILIO_AUTH_TOKEN`
 - `TWILIO_FROM_NUMBER`
+- Optional: `TWILIO_MESSAGING_SERVICE_SID`
 
 The local health check is available at `http://127.0.0.1:8787/health`.
 

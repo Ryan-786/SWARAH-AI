@@ -18,10 +18,10 @@ function loadEnvFile(filePath) {
       continue;
     }
 
-    const [key, ...valueParts] = trimmed.split("=");
-    if (!process.env[key]) {
-      process.env[key] = valueParts.join("=").replace(/^["']|["']$/g, "");
-    }
+    const [rawKey, ...valueParts] = trimmed.split("=");
+    const key = rawKey.trim();
+    const value = valueParts.join("=").trim().replace(/^["']|["']$/g, "");
+    process.env[key] = value;
   }
 }
 
@@ -79,6 +79,46 @@ function normalizeContacts(rawContacts) {
     .filter((contact) => contact.phone.length > 0);
 }
 
+function getTwilioStatus() {
+  const hasCoreTwilioCredentials = Boolean(
+    process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN,
+  );
+
+  return {
+    callConfigured: Boolean(
+      hasCoreTwilioCredentials && process.env.TWILIO_FROM_NUMBER,
+    ),
+    smsConfigured: Boolean(
+      hasCoreTwilioCredentials &&
+        (process.env.TWILIO_FROM_NUMBER ||
+          process.env.TWILIO_MESSAGING_SERVICE_SID),
+    ),
+  };
+}
+
+function requireTwilioConfig(res, type) {
+  if (isDryRun()) {
+    return true;
+  }
+
+  const status = getTwilioStatus();
+  const configured =
+    type === "call" ? status.callConfigured : status.smsConfigured;
+
+  if (configured) {
+    return true;
+  }
+
+  sendJson(res, 503, {
+    ok: false,
+    error:
+      type === "call"
+        ? "Real AI voice call is enabled, but Twilio Voice is not configured. Add TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_FROM_NUMBER in backend/.env."
+        : "Real SMS is enabled, but Twilio SMS is not configured. Add TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_FROM_NUMBER or TWILIO_MESSAGING_SERVICE_SID in backend/.env.",
+  });
+  return false;
+}
+
 async function placeTwilioCall({ to, script }) {
   const accountSid = process.env.TWILIO_ACCOUNT_SID;
   const authToken = process.env.TWILIO_AUTH_TOKEN;
@@ -129,6 +169,111 @@ async function placeTwilioCall({ to, script }) {
   };
 }
 
+async function sendTwilioMessage({ to, message }) {
+  const accountSid = process.env.TWILIO_ACCOUNT_SID;
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+  const from = process.env.TWILIO_FROM_NUMBER;
+  const messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;
+
+  if (!accountSid || !authToken || (!from && !messagingServiceSid)) {
+    throw new Error(
+      "Twilio SMS is not configured. Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and either TWILIO_FROM_NUMBER or TWILIO_MESSAGING_SERVICE_SID.",
+    );
+  }
+
+  const params = new URLSearchParams({
+    To: to,
+    Body: message,
+  });
+  if (messagingServiceSid) {
+    params.set("MessagingServiceSid", messagingServiceSid);
+  } else {
+    params.set("From", from);
+  }
+
+  const response = await fetch(
+    `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
+    {
+      method: "POST",
+      headers: {
+        Authorization:
+          "Basic " + Buffer.from(`${accountSid}:${authToken}`).toString("base64"),
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: params,
+    },
+  );
+
+  const responseBody = await response.text();
+  let parsed;
+  try {
+    parsed = JSON.parse(responseBody);
+  } catch (_) {
+    parsed = { raw: responseBody };
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      parsed.message || `Twilio message failed with ${response.status}`,
+    );
+  }
+
+  return {
+    sid: parsed.sid,
+    status: parsed.status,
+    to: parsed.to,
+  };
+}
+
+async function handleEmergencyAlert(req, res) {
+  const body = await readJson(req);
+  const contacts = normalizeContacts(body.contacts);
+  const message = String(body.message || "").trim();
+
+  if (!message) {
+    sendJson(res, 400, { ok: false, error: "Missing emergency message." });
+    return;
+  }
+
+  if (contacts.length === 0) {
+    sendJson(res, 400, { ok: false, error: "Add at least one emergency contact." });
+    return;
+  }
+
+  const sortedContacts = [
+    ...contacts.filter((contact) => contact.isPrimary),
+    ...contacts.filter((contact) => !contact.isPrimary),
+  ];
+
+  if (!requireTwilioConfig(res, "sms")) {
+    return;
+  }
+
+  if (isDryRun()) {
+    sendJson(res, 200, {
+      ok: true,
+      dryRun: true,
+      messages: sortedContacts.map((contact) => ({
+        to: contact.phone,
+        name: contact.name,
+        status: "dry-run",
+      })),
+    });
+    return;
+  }
+
+  const messages = [];
+  for (const contact of sortedContacts) {
+    const result = await sendTwilioMessage({
+      to: contact.phone,
+      message,
+    });
+    messages.push({ ...result, name: contact.name });
+  }
+
+  sendJson(res, 200, { ok: true, messages });
+}
+
 async function handleAiCall(req, res) {
   const body = await readJson(req);
   const contacts = normalizeContacts(body.contacts);
@@ -141,6 +286,10 @@ async function handleAiCall(req, res) {
 
   if (contacts.length === 0) {
     sendJson(res, 400, { ok: false, error: "Add at least one emergency contact." });
+    return;
+  }
+
+  if (!requireTwilioConfig(res, "call")) {
     return;
   }
 
@@ -182,15 +331,18 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "GET" && req.url === "/health") {
+      const status = getTwilioStatus();
       sendJson(res, 200, {
         ok: true,
-        twilioConfigured: Boolean(
-          process.env.TWILIO_ACCOUNT_SID &&
-            process.env.TWILIO_AUTH_TOKEN &&
-            process.env.TWILIO_FROM_NUMBER,
-        ),
+        twilioCallConfigured: status.callConfigured,
+        twilioSmsConfigured: status.smsConfigured,
         dryRun: isDryRun(),
       });
+      return;
+    }
+
+    if (req.method === "POST" && req.url === "/api/emergency-alert") {
+      await handleEmergencyAlert(req, res);
       return;
     }
 
@@ -210,5 +362,5 @@ server.listen(PORT, "127.0.0.1", () => {
 });
 
 function isDryRun() {
-  return process.env.TWILIO_DRY_RUN !== "false";
+  return process.env.TWILIO_DRY_RUN === "true";
 }
