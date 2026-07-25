@@ -26,8 +26,25 @@ function loadEnvFile(filePath) {
 }
 
 function sendJson(res, statusCode, body) {
+  const requestOrigin = res.req.headers.origin;
+  const allowedOrigins = (process.env.ALLOWED_ORIGIN || "*")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  // For local development, prefer echoing back the request origin when present
+  // so that browsers accept the CORS response. If no request origin is present,
+  // fall back to configured allowed origins or "*".
+  let allowOrigin = "*";
+  if (requestOrigin) {
+    // Echo back the request origin to satisfy browser CORS checks during
+    // local development.
+    allowOrigin = requestOrigin;
+  } else {
+    allowOrigin = allowedOrigins.includes("*") ? "*" : allowedOrigins[0] || "*";
+  }
+
   res.writeHead(statusCode, {
-    "Access-Control-Allow-Origin": process.env.ALLOWED_ORIGIN || "*",
+    "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Content-Type": "application/json; charset=utf-8",
@@ -65,6 +82,56 @@ function escapeXml(value) {
     .replace(/'/g, "&apos;");
 }
 
+const WRONG_RYAN_NUMBERS = new Set([
+  "917985895744",
+  "18887917125",
+  "17307931949",
+]);
+const VERIFIED_RYAN_NUMBER = "+917985898744";
+
+function digitsOnly(value) {
+  return String(value || "").replace(/\D/g, "");
+}
+
+function verifiedContactPhone(phone) {
+  return WRONG_RYAN_NUMBERS.has(digitsOnly(phone)) ? VERIFIED_RYAN_NUMBER : phone;
+}
+
+function formatInternationalPhone(phone) {
+  const d = digitsOnly(phone);
+  if (!d) return '';
+
+  // If plain 10-digit local number, assume India +91
+  if (d.length === 10) {
+    return `+91${d}`;
+  }
+
+  // If starts with US country code '1' and total 11 digits, convert to +91
+  if (d.length === 11 && d.startsWith('1')) {
+    return `+91${d.slice(1)}`;
+  }
+
+  // If already has leading '91' country code without plus
+  if (d.length >= 12 && d.startsWith('91')) {
+    return `+${d}`;
+  }
+
+  // If starts with one or more zeros, strip and try to make it 10-digit
+  if (d.startsWith('0')) {
+    const stripped = d.replace(/^0+/, '');
+    if (stripped.length === 10) return `+91${stripped}`;
+  }
+
+  // Fallback: ensure a leading plus is present
+  return `+${d}`;
+}
+
+function verifiedContactPhone(phone) {
+  const d = digitsOnly(phone);
+  if (WRONG_RYAN_NUMBERS.has(d)) return VERIFIED_RYAN_NUMBER;
+  return formatInternationalPhone(phone);
+}
+
 function normalizeContacts(rawContacts) {
   if (!Array.isArray(rawContacts)) {
     return [];
@@ -73,7 +140,7 @@ function normalizeContacts(rawContacts) {
   return rawContacts
     .map((contact) => ({
       name: String(contact.name || "Emergency contact").trim(),
-      phone: String(contact.phone || "").trim(),
+      phone: verifiedContactPhone(String(contact.phone || "").trim()),
       isPrimary: Boolean(contact.isPrimary),
     }))
     .filter((contact) => contact.phone.length > 0);
@@ -324,7 +391,11 @@ async function handleAiCall(req, res) {
 }
 
 const server = http.createServer(async (req, res) => {
+  // Log incoming requests for debugging CORS / routing issues
   try {
+    const now = new Date().toISOString();
+    const origin = req.headers && req.headers.origin ? req.headers.origin : '<no-origin>';
+    console.log(`[backend] ${now} ${req.method} ${req.url} Origin:${origin}`);
     if (req.method === "OPTIONS") {
       sendJson(res, 204, {});
       return;

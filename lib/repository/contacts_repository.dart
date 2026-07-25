@@ -16,7 +16,11 @@ class ContactsRepository {
   final StorageService _storage;
 
   static const _key = 'contacts';
-  static const _wrongRyanNumbers = {'+917985895744', '+18887917125'};
+  static const _wrongRyanNumbers = {
+    '917985895744',
+    '18887917125',
+    '17307931949',
+  };
   static const _verifiedRyanNumber = '+917985898744';
 
   Future<List<EmergencyContact>> loadContacts() async {
@@ -54,12 +58,14 @@ class ContactsRepository {
   ) {
     return contacts
         .map(
-          (contact) => _wrongRyanNumbers.contains(contact.phone.trim())
+          (contact) => _wrongRyanNumbers.contains(_digitsOnly(contact.phone))
               ? contact.copyWith(phone: _verifiedRyanNumber)
               : contact,
         )
         .toList();
   }
+
+  String _digitsOnly(String phone) => phone.replaceAll(RegExp(r'\D'), '');
 
   bool _sameContacts(
     List<EmergencyContact> contacts,

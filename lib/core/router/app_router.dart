@@ -47,10 +47,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const VoiceTrainingScreen(),
       ),
       GoRoute(
-        path: MapsScreen.routePath,
-        builder: (context, state) => const MapsScreen(),
-      ),
-      GoRoute(
         path: ProfileScreen.routePath,
         builder: (context, state) => const ProfileScreen(),
       ),
@@ -70,6 +66,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: HomeScreen.routePath,
             builder: (context, state) => const HomeScreen(),
+          ),
+          GoRoute(
+            path: MapsScreen.routePath,
+            builder: (context, state) => const MapsScreen(),
           ),
           GoRoute(
             path: EmergencyContactsScreen.routePath,

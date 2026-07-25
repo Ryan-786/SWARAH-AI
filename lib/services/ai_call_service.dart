@@ -13,6 +13,13 @@ final aiCallServiceProvider = Provider<AiCallService>((ref) {
 class AiCallService {
   const AiCallService();
 
+  static const _wrongRyanNumbers = {
+    '917985895744',
+    '18887917125',
+    '17307931949',
+  };
+  static const _verifiedRyanNumber = '+917985898744';
+
   static const String _apiBaseUrl = String.fromEnvironment(
     'SWARAH_API_BASE_URL',
     defaultValue: 'http://127.0.0.1:8787',
@@ -125,12 +132,17 @@ class AiCallService {
         .map(
           (contact) => {
             'name': contact.name,
-            'phone': contact.phone,
+            'phone': _verifiedPhone(contact.phone),
             'relationship': contact.relationship,
             'isPrimary': contact.isPrimary,
           },
         )
         .toList();
+  }
+
+  String _verifiedPhone(String phone) {
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    return _wrongRyanNumbers.contains(digits) ? _verifiedRyanNumber : phone;
   }
 
   String _callScript(EmergencyDispatchPlan plan) {

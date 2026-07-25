@@ -19,4 +19,8 @@ class TtsService {
     await _tts.stop();
     await _tts.speak(message);
   }
+
+  Future<void> stop() async {
+    await _tts.stop();
+  }
 }

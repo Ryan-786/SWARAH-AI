@@ -7,26 +7,17 @@ import '../models/emergency_contact.dart';
 import '../models/emergency_dispatch_plan.dart';
 import '../models/emergency_event.dart';
 import '../services/location_service.dart';
-import '../services/tts_service.dart';
 
 final emergencyServiceProvider = Provider<EmergencyService>((ref) {
   final locationService = ref.watch(locationServiceProvider);
-  final ttsService = ref.watch(ttsServiceProvider);
-  return EmergencyService(
-    locationService: locationService,
-    ttsService: ttsService,
-  );
+  return EmergencyService(locationService: locationService);
 });
 
 class EmergencyService {
-  EmergencyService({
-    required LocationService locationService,
-    required TtsService ttsService,
-  }) : _locationService = locationService,
-       _ttsService = ttsService;
+  EmergencyService({required LocationService locationService})
+    : _locationService = locationService;
 
   final LocationService _locationService;
-  final TtsService _ttsService;
   final Uuid _uuid = const Uuid();
 
   Future<EmergencyDispatchPlan> createPlan({
@@ -54,10 +45,6 @@ class EmergencyService {
         description: 'Open the prepared Google Maps link in a new tab.',
       ),
     ];
-
-    await _ttsService.speak(
-      '$actionLabel prepared. Review the dispatch actions now.',
-    );
 
     final event = EmergencyEvent(
       id: _uuid.v4(),

@@ -22,7 +22,6 @@ class SpeechDetectionService {
   KeywordBurstCallback? _callback;
   ValueChanged<String>? _transcriptCallback;
   DateTime? _lastTriggerAt;
-  int _burstCount = 0;
 
   Future<bool> initialize() async {
     if (_initialized) {
@@ -87,7 +86,6 @@ class SpeechDetectionService {
   Future<void> stopListening() async {
     _keepListening = false;
     _isStarting = false;
-    _burstCount = 0;
     _lastTriggerAt = null;
     try {
       await _speechToText.stop();
@@ -124,16 +122,15 @@ class SpeechDetectionService {
 
     if (_normalize(transcript).contains(keyword)) {
       final now = DateTime.now();
-      if (_lastTriggerAt == null ||
-          now.difference(_lastTriggerAt!) > const Duration(seconds: 10)) {
-        _burstCount = 0;
+      if (_lastTriggerAt != null &&
+          now.difference(_lastTriggerAt!) < const Duration(seconds: 60)) {
+        return;
       }
 
-      _burstCount += 1;
       _lastTriggerAt = now;
 
       if (_callback != null) {
-        await _callback!.call(_burstCount, transcript);
+        await _callback!.call(1, transcript);
       }
     }
   }

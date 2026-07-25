@@ -16,6 +16,11 @@ class MonitoringState {
     required this.countdownSeconds,
     required this.contactResponseSeconds,
     required this.awaitingContactResponse,
+    required this.lockdownSeconds,
+    required this.isRiskScanning,
+    required this.riskWarningTitle,
+    required this.riskWarningBody,
+    required this.riskWarningLevel,
     required this.fakeCallerName,
     required this.safetyTimer,
     this.latestPlan,
@@ -32,9 +37,17 @@ class MonitoringState {
   final int countdownSeconds;
   final int contactResponseSeconds;
   final bool awaitingContactResponse;
+  final int lockdownSeconds;
+  final bool isRiskScanning;
+  final String riskWarningTitle;
+  final String riskWarningBody;
+  final String riskWarningLevel;
   final String fakeCallerName;
   final SafetyTimerState safetyTimer;
   final EmergencyDispatchPlan? latestPlan;
+
+  bool get isLockdownActive => lockdownSeconds > 0;
+  bool get hasRiskWarning => riskWarningTitle.isNotEmpty;
 
   MonitoringState copyWith({
     bool? isListening,
@@ -48,6 +61,11 @@ class MonitoringState {
     int? countdownSeconds,
     int? contactResponseSeconds,
     bool? awaitingContactResponse,
+    int? lockdownSeconds,
+    bool? isRiskScanning,
+    String? riskWarningTitle,
+    String? riskWarningBody,
+    String? riskWarningLevel,
     String? fakeCallerName,
     SafetyTimerState? safetyTimer,
     Object? latestPlan = _latestPlanUnset,
@@ -66,6 +84,11 @@ class MonitoringState {
           contactResponseSeconds ?? this.contactResponseSeconds,
       awaitingContactResponse:
           awaitingContactResponse ?? this.awaitingContactResponse,
+      lockdownSeconds: lockdownSeconds ?? this.lockdownSeconds,
+      isRiskScanning: isRiskScanning ?? this.isRiskScanning,
+      riskWarningTitle: riskWarningTitle ?? this.riskWarningTitle,
+      riskWarningBody: riskWarningBody ?? this.riskWarningBody,
+      riskWarningLevel: riskWarningLevel ?? this.riskWarningLevel,
       fakeCallerName: fakeCallerName ?? this.fakeCallerName,
       safetyTimer: safetyTimer ?? this.safetyTimer,
       latestPlan: identical(latestPlan, _latestPlanUnset)
@@ -87,6 +110,11 @@ class MonitoringState {
       countdownSeconds: 0,
       contactResponseSeconds: 0,
       awaitingContactResponse: false,
+      lockdownSeconds: 0,
+      isRiskScanning: false,
+      riskWarningTitle: '',
+      riskWarningBody: '',
+      riskWarningLevel: '',
       fakeCallerName: 'Mom',
       safetyTimer: SafetyTimerState.inactive(),
     );

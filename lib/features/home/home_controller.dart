@@ -8,7 +8,10 @@ import '../../models/monitoring_state.dart';
 import '../../models/safety_timer_state.dart';
 import '../../services/ai_call_service.dart';
 import '../../services/emergency_service.dart';
+import '../../services/location_service.dart';
+import '../../services/risk_zone_service.dart';
 import '../../services/speech_detection_service.dart';
+import '../../services/tts_service.dart';
 import '../app_controller.dart';
 import '../contacts/contacts_controller.dart';
 import '../history/history_controller.dart';
@@ -18,10 +21,18 @@ final homeControllerProvider =
 
 class HomeController extends Notifier<MonitoringState> {
   static const int _contactResponseWindowSeconds = 20;
+  static const int _uiLockdownSeconds = 40;
+  static const int _riskScanSeconds = 30;
+  static const Duration _keywordEmergencyCooldown = Duration(seconds: 60);
 
   Timer? _countdownTimer;
   Timer? _safetyTimer;
   Timer? _contactResponseTimer;
+  Timer? _lockdownTimer;
+  Timer? _riskScanTimer;
+  String? _lastRiskZoneId;
+  DateTime? _lastRiskVoiceAlertAt;
+  DateTime? _keywordEmergencyCooldownUntil;
 
   @override
   MonitoringState build() {
@@ -29,6 +40,8 @@ class HomeController extends Notifier<MonitoringState> {
       _countdownTimer?.cancel();
       _safetyTimer?.cancel();
       _contactResponseTimer?.cancel();
+      _lockdownTimer?.cancel();
+      _riskScanTimer?.cancel();
       ref.read(speechDetectionServiceProvider).stopListening();
     });
     return MonitoringState.initial();
@@ -44,6 +57,7 @@ class HomeController extends Notifier<MonitoringState> {
           ? 'Voice monitoring ready'
           : 'Voice monitoring unavailable in this browser session',
     );
+    _startRiskMonitoring();
   }
 
   Future<void> toggleListening() async {
@@ -84,7 +98,7 @@ class HomeController extends Notifier<MonitoringState> {
   }
 
   Future<void> simulateKeywordBurst(int count) async {
-    await _handleKeywordBurst(count, 'Simulated keyword burst #$count');
+    await _handleKeywordBurst(1, 'Simulated keyword trigger');
   }
 
   Future<void> dispatchManualSos() async {
@@ -153,31 +167,47 @@ class HomeController extends Notifier<MonitoringState> {
   }
 
   Future<void> _handleKeywordBurst(int count, String transcript) async {
+    final isSimulation = transcript.startsWith('Simulated keyword');
+    final now = DateTime.now();
+
+    if (state.isDispatching || state.awaitingContactResponse) {
+      state = state.copyWith(transcript: transcript);
+      return;
+    }
+
+    if (!isSimulation &&
+        _keywordEmergencyCooldownUntil != null &&
+        now.isBefore(_keywordEmergencyCooldownUntil!)) {
+      state = state.copyWith(transcript: transcript);
+      return;
+    }
+
+    if (!isSimulation) {
+      _keywordEmergencyCooldownUntil = now.add(_keywordEmergencyCooldown);
+      _countdownTimer?.cancel();
+      state = state.copyWith(
+        transcript: transcript,
+        keywordBurstCount: 1,
+        countdownSeconds: 0,
+        statusLabel: 'Keyword heard once. Sending emergency message now...',
+      );
+      await ref.read(ttsServiceProvider).stop();
+      await _dispatch(EmergencySeverity.contacts, 'Keyword heard once');
+      return;
+    }
+
     state = state.copyWith(
       transcript: transcript,
       keywordBurstCount: count,
       statusLabel: 'Keyword detected $count time${count == 1 ? '' : 's'}',
     );
 
-    if (count == 1) {
-      _countdownTimer?.cancel();
-      state = state.copyWith(
-        countdownSeconds: 0,
-        statusLabel: 'Keyword heard once. Sending emergency message now...',
-      );
-      await _dispatch(EmergencySeverity.contacts, 'Keyword heard once');
-      return;
-    }
-
-    if (count == 2) {
-      await _dispatch(EmergencySeverity.police, 'Keyword repeated twice');
-      return;
-    }
-
-    await _dispatch(
-      EmergencySeverity.ambulance,
-      'Keyword repeated three times',
+    _countdownTimer?.cancel();
+    state = state.copyWith(
+      countdownSeconds: 0,
+      statusLabel: 'Keyword heard once. Sending emergency message now...',
     );
+    await _dispatch(EmergencySeverity.contacts, 'Keyword heard once');
   }
 
   Future<void> _dispatch(
@@ -185,6 +215,10 @@ class HomeController extends Notifier<MonitoringState> {
     String triggerSource,
   ) async {
     _countdownTimer?.cancel();
+    await ref.read(ttsServiceProvider).stop();
+    if (severity != EmergencySeverity.aiCall) {
+      _startUiLockdown();
+    }
     if (severity != EmergencySeverity.contacts) {
       _contactResponseTimer?.cancel();
     }
@@ -233,10 +267,33 @@ class HomeController extends Notifier<MonitoringState> {
       keywordBurstCount: 0,
       statusLabel: nextStatusLabel,
     );
+    unawaited(_speakDispatchStatus(severity, nextStatusLabel));
 
     if (severity == EmergencySeverity.contacts) {
       _startContactResponseWindow(previousStatus: nextStatusLabel);
     }
+  }
+
+  Future<void> _speakDispatchStatus(
+    EmergencySeverity severity,
+    String statusLabel,
+  ) async {
+    final tts = ref.read(ttsServiceProvider);
+    if (severity == EmergencySeverity.contacts) {
+      await tts.speak(
+        'Emergency message sent to your contact. I am waiting twenty seconds for a response.',
+      );
+      return;
+    }
+
+    if (severity == EmergencySeverity.aiCall) {
+      await tts.speak(
+        'AI voice call has been sent to your emergency contact with your location.',
+      );
+      return;
+    }
+
+    await tts.speak(statusLabel);
   }
 
   void _startContactResponseWindow({required String previousStatus}) {
@@ -268,5 +325,98 @@ class HomeController extends Notifier<MonitoringState> {
 
       state = state.copyWith(contactResponseSeconds: remaining);
     });
+  }
+
+  void _startUiLockdown() {
+    if (state.isLockdownActive) {
+      return;
+    }
+
+    _lockdownTimer?.cancel();
+    var remaining = _uiLockdownSeconds;
+    state = state.copyWith(lockdownSeconds: remaining);
+
+    _lockdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      remaining -= 1;
+      if (remaining <= 0) {
+        timer.cancel();
+        state = state.copyWith(lockdownSeconds: 0);
+        return;
+      }
+
+      state = state.copyWith(lockdownSeconds: remaining);
+    });
+  }
+
+  void _startRiskMonitoring() {
+    if (_riskScanTimer?.isActive == true) {
+      state = state.copyWith(isRiskScanning: true);
+      return;
+    }
+
+    _riskScanTimer?.cancel();
+    state = state.copyWith(isRiskScanning: true);
+    _scanRiskArea();
+    _riskScanTimer = Timer.periodic(const Duration(seconds: _riskScanSeconds), (
+      _,
+    ) {
+      _scanRiskArea();
+    });
+  }
+
+  Future<void> _scanRiskArea() async {
+    final location = await ref
+        .read(locationServiceProvider)
+        .getCurrentLocation();
+    final zone = ref.read(riskZoneServiceProvider).analyze(location);
+
+    if (zone == null) {
+      _lastRiskZoneId = null;
+      state = state.copyWith(
+        isRiskScanning: true,
+        riskWarningTitle: '',
+        riskWarningBody: '',
+        riskWarningLevel: '',
+      );
+      return;
+    }
+
+    final warningTitle = '${zone.level.label}: ${zone.name}';
+    final warningBody = '${zone.reason} ${zone.advice}';
+    state = state.copyWith(
+      isRiskScanning: true,
+      riskWarningTitle: warningTitle,
+      riskWarningBody: warningBody,
+      riskWarningLevel: zone.level.label,
+    );
+
+    if (_lastRiskZoneId != zone.id && zone.isHighRisk) {
+      _lastRiskZoneId = zone.id;
+      state = state.copyWith(
+        statusLabel:
+            'Safety warning: you are in ${zone.level.label.toLowerCase()}. Stay alert.',
+      );
+      if (state.isDispatching ||
+          state.awaitingContactResponse ||
+          state.isLockdownActive) {
+        return;
+      }
+      await _speakRiskWarning(zone.level.label, zone.name);
+    }
+  }
+
+  Future<void> _speakRiskWarning(String levelLabel, String zoneName) async {
+    final now = DateTime.now();
+    final lastAlert = _lastRiskVoiceAlertAt;
+    if (lastAlert != null && now.difference(lastAlert).inMinutes < 30) {
+      return;
+    }
+
+    _lastRiskVoiceAlertAt = now;
+    await ref
+        .read(ttsServiceProvider)
+        .speak(
+          'Safety alert. You are entering a $levelLabel. $zoneName. Please stay alert, avoid isolated areas, and keep Swarah AI active.',
+        );
   }
 }

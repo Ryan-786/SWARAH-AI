@@ -77,30 +77,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
     });
 
-    return AppPageScaffold(
-      title: 'Safety Dashboard',
-      subtitle:
-          'Voice status, SOS dispatch, timers, and quick safety actions in one premium control room.',
-      actions: [
-        IconButton(
-          tooltip: 'Map',
-          onPressed: () => context.push('/maps'),
-          icon: const Icon(Icons.map_rounded),
-        ),
-      ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GlassPanel(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= 900;
-                return Flex(
-                  direction: isWide ? Axis.horizontal : Axis.vertical,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        IgnorePointer(
+          ignoring: monitor.isLockdownActive,
+          child: AppPageScaffold(
+            title: 'Safety Dashboard',
+            subtitle:
+                'Voice status, SOS dispatch, timers, and quick safety actions in one premium control room.',
+            actions: [
+              IconButton(
+                tooltip: 'Map',
+                onPressed: () => context.push('/maps'),
+                icon: const Icon(Icons.map_rounded),
+              ),
+            ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GlassPanel(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isWide = constraints.maxWidth >= 900;
+                      final mainPanel = Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SectionTitle(
@@ -114,9 +114,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             runSpacing: 10,
                             children: [
                               StatusChip(
-                                label: monitor.isListening
-                                    ? 'Listening'
-                                    : 'Paused',
+                                label: monitor.isListening ? 'Listening' : 'Paused',
                                 color: monitor.isListening
                                     ? AppColors.success
                                     : AppColors.warning,
@@ -142,15 +140,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           const SizedBox(height: 18),
                           Text(
                             monitor.statusLabel,
-                            style: Theme.of(context).textTheme.headlineSmall
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineSmall
                                 ?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             'Keyword: "${appState?.emergencyKeyword ?? 'Red Rose'}"',
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodyLarge?.copyWith(color: mutedColor),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyLarge
+                                ?.copyWith(color: mutedColor),
                           ),
                           const SizedBox(height: 16),
                           Row(
@@ -165,7 +166,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       : Icons.mic,
                                   onPressed: () {
                                     ref
-                                        .read(homeControllerProvider.notifier)
+                                        .read(
+                                          homeControllerProvider.notifier,
+                                        )
                                         .toggleListening();
                                   },
                                 ),
@@ -183,335 +186,521 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           const SizedBox(height: 18),
                           Text(
                             'Live transcript',
-                            style: Theme.of(context).textTheme.titleMedium
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             monitor.transcript,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium?.copyWith(color: mutedColor),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: mutedColor),
                           ),
                         ],
+                      );
+
+                      if (isWide) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: mainPanel),
+                            const SizedBox(width: 24),
+                            Center(
+                              child: SosPulseButton(
+                                onPressed: () => ref
+                                    .read(homeControllerProvider.notifier)
+                                    .dispatchManualSos(),
+                              ),
+                            ),
+                          ],
+                        );
+                      }
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          mainPanel,
+                          const SizedBox(height: 24),
+                          Center(
+                            child: SosPulseButton(
+                              onPressed: () => ref
+                                  .read(homeControllerProvider.notifier)
+                                  .dispatchManualSos(),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                if (monitor.hasRiskWarning) ...[
+                  const SizedBox(height: 18),
+                  GlassPanel(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          color: AppColors.danger,
+                          size: 30,
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                monitor.riskWarningTitle,
+                                style: Theme.of(context).textTheme.titleLarge
+                                    ?.copyWith(
+                                      color: AppColors.danger,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(monitor.riskWarningBody),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Alert only: this warns the user to stay careful. It does not trigger SOS unless the keyword or SOS button is used.',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: mutedColor),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                GlassPanel(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.map_rounded,
+                        color: AppColors.olive,
+                        size: 32,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Red Area Alert System',
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.w900),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Checks your live location against configured high-risk regions and warns you to stay alert if you enter a red area.',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: mutedColor),
+                            ),
+                            const SizedBox(height: 14),
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 12,
+                              children: [
+                                AppPrimaryButton(
+                                  label: 'Open Risk Map',
+                                  icon: Icons.shield_rounded,
+                                  onPressed: () => context.push('/maps'),
+                                ),
+                                AppSecondaryButton(
+                                  label: monitor.isRiskScanning
+                                      ? 'Always Scanning'
+                                      : 'Starting Scanner',
+                                  icon: monitor.isRiskScanning
+                                      ? Icons.radar_rounded
+                                      : Icons.sync_rounded,
+                                  onPressed: null,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (monitor.countdownSeconds > 0) ...[
+                  const SizedBox(height: 18),
+                  GlassPanel(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.timer_rounded),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Dispatching to emergency contacts in ${monitor.countdownSeconds} seconds.',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (monitor.awaitingContactResponse) ...[
+                  const SizedBox(height: 18),
+                  GlassPanel(
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Icon(Icons.contact_support_rounded),
+                        SizedBox(
+                          width: 640,
+                          child: Text(
+                            'Waiting ${monitor.contactResponseSeconds}s for a contact response before Swarah sends an AI voice call.',
+                          ),
+                        ),
+                        SizedBox(
+                          width: 230,
+                          child: AppSecondaryButton(
+                            label: 'Contact Responded',
+                            icon: Icons.check_circle_rounded,
+                            onPressed: () => ref
+                                .read(homeControllerProvider.notifier)
+                                .markContactResponded(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 22),
+                Wrap(
+                  spacing: 14,
+                  runSpacing: 14,
+                  children: [
+                    SizedBox(
+                      width: 220,
+                      child: MetricCard(
+                        label: 'Total SOS',
+                        value: '${appState?.totalSosTriggered ?? 0}',
+                        icon: Icons.sos_rounded,
+                        caption: 'All manual and automatic dispatches.',
                       ),
                     ),
-                    const SizedBox(width: 24, height: 24),
-                    Center(
-                      child: SosPulseButton(
-                        onPressed: () => ref
-                            .read(homeControllerProvider.notifier)
-                            .dispatchManualSos(),
+                    SizedBox(
+                      width: 220,
+                      child: MetricCard(
+                        label: 'Last Voice Match',
+                        value:
+                            '${((appState?.lastVoiceMatchScore ?? 0) * 100).toStringAsFixed(0)}%',
+                        icon: Icons.record_voice_over_rounded,
+                        caption: 'Latest verification confidence.',
+                      ),
+                    ),
+                    SizedBox(
+                      width: 220,
+                      child: MetricCard(
+                        label: 'Last Emergency',
+                        value: appState?.lastEmergencyAt == null
+                            ? 'Never'
+                            : DateTimeFormatter.time(
+                                appState!.lastEmergencyAt!,
+                              ),
+                        icon: Icons.event_available_rounded,
+                        caption: 'Most recent dispatch time.',
+                      ),
+                    ),
+                    SizedBox(
+                      width: 220,
+                      child: MetricCard(
+                        label: 'Safety Timer',
+                        value: monitor.safetyTimer.isActive
+                            ? '${monitor.safetyTimer.remainingSeconds}s'
+                            : 'Inactive',
+                        icon: Icons.hourglass_top_rounded,
+                        caption: 'Arms a timed emergency workflow.',
                       ),
                     ),
                   ],
-                );
-              },
-            ),
-          ),
-          if (monitor.countdownSeconds > 0) ...[
-            const SizedBox(height: 18),
-            GlassPanel(
-              child: Row(
-                children: [
-                  const Icon(Icons.timer_rounded),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Dispatching to emergency contacts in ${monitor.countdownSeconds} seconds.',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if (monitor.awaitingContactResponse) ...[
-            const SizedBox(height: 18),
-            GlassPanel(
-              child: Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  const Icon(Icons.contact_support_rounded),
-                  SizedBox(
-                    width: 640,
-                    child: Text(
-                      'Waiting ${monitor.contactResponseSeconds}s for a contact response before Swarah sends an AI voice call.',
-                    ),
-                  ),
-                  SizedBox(
-                    width: 230,
-                    child: AppSecondaryButton(
-                      label: 'Contact Responded',
-                      icon: Icons.check_circle_rounded,
-                      onPressed: () => ref
-                          .read(homeControllerProvider.notifier)
-                          .markContactResponded(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(height: 22),
-          Wrap(
-            spacing: 14,
-            runSpacing: 14,
-            children: [
-              SizedBox(
-                width: 220,
-                child: MetricCard(
-                  label: 'Total SOS',
-                  value: '${appState?.totalSosTriggered ?? 0}',
-                  icon: Icons.sos_rounded,
-                  caption: 'All manual and automatic dispatches.',
                 ),
-              ),
-              SizedBox(
-                width: 220,
-                child: MetricCard(
-                  label: 'Last Voice Match',
-                  value:
-                      '${((appState?.lastVoiceMatchScore ?? 0) * 100).toStringAsFixed(0)}%',
-                  icon: Icons.record_voice_over_rounded,
-                  caption: 'Latest verification confidence.',
+                const SizedBox(height: 24),
+                const SectionTitle(
+                  title: 'Quick actions',
+                  subtitle:
+                      'Simulate multi-trigger workflows, fake calls, and timed safety routines.',
                 ),
-              ),
-              SizedBox(
-                width: 220,
-                child: MetricCard(
-                  label: 'Last Emergency',
-                  value: appState?.lastEmergencyAt == null
-                      ? 'Never'
-                      : DateTimeFormatter.time(appState!.lastEmergencyAt!),
-                  icon: Icons.event_available_rounded,
-                  caption: 'Most recent dispatch time.',
-                ),
-              ),
-              SizedBox(
-                width: 220,
-                child: MetricCard(
-                  label: 'Safety Timer',
-                  value: monitor.safetyTimer.isActive
-                      ? '${monitor.safetyTimer.remainingSeconds}s'
-                      : 'Inactive',
-                  icon: Icons.hourglass_top_rounded,
-                  caption: 'Arms a timed emergency workflow.',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          const SectionTitle(
-            title: 'Quick actions',
-            subtitle:
-                'Simulate multi-trigger workflows, fake calls, and timed safety routines.',
-          ),
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 16,
-            runSpacing: 16,
-            children: [
-              SizedBox(
-                width: 360,
-                child: GlassPanel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Keyword burst simulation',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: [
-                          AppSecondaryButton(
-                            label: '1 Time',
-                            icon: Icons.looks_one_rounded,
-                            onPressed: () => ref
-                                .read(homeControllerProvider.notifier)
-                                .simulateKeywordBurst(1),
-                          ),
-                          AppSecondaryButton(
-                            label: '2 Times',
-                            icon: Icons.looks_two_rounded,
-                            onPressed: () => ref
-                                .read(homeControllerProvider.notifier)
-                                .simulateKeywordBurst(2),
-                          ),
-                          AppSecondaryButton(
-                            label: '3 Times',
-                            icon: Icons.looks_3_rounded,
-                            onPressed: () => ref
-                                .read(homeControllerProvider.notifier)
-                                .simulateKeywordBurst(3),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 360,
-                child: GlassPanel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Safety timer',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 12),
-                      AppTextField(
-                        label: 'Seconds until trigger',
-                        controller: _timerController,
-                        keyboardType: TextInputType.number,
-                        prefixIcon: Icons.timer_rounded,
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: AppPrimaryButton(
-                              label: 'Arm Timer',
-                              onPressed: () {
-                                final seconds =
-                                    int.tryParse(_timerController.text) ?? 120;
-                                ref
-                                    .read(homeControllerProvider.notifier)
-                                    .startSafetyTimer(seconds);
-                              },
+                const SizedBox(height: 18),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  children: [
+                    SizedBox(
+                      width: 360,
+                      child: GlassPanel(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Keyword burst simulation',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w800),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: AppSecondaryButton(
-                              label: 'Cancel',
-                              onPressed: () => ref
-                                  .read(homeControllerProvider.notifier)
-                                  .cancelSafetyTimer(),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 360,
-                child: GlassPanel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Discreet escape tools',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 12),
-                      AppTextField(
-                        label: 'Fake caller name',
-                        controller: _fakeCallerController,
-                        prefixIcon: Icons.call_rounded,
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: AppPrimaryButton(
-                              label: 'Fake Call',
-                              onPressed: () => ref
-                                  .read(homeControllerProvider.notifier)
-                                  .showFakeCall(
-                                    _fakeCallerController.text.trim().isEmpty
-                                        ? 'Mom'
-                                        : _fakeCallerController.text.trim(),
-                                  ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: AppSecondaryButton(
-                              label: 'Shake Demo',
-                              onPressed: () => ref
-                                  .read(homeControllerProvider.notifier)
-                                  .triggerShakeDemo(),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (monitor.latestPlan != null) ...[
-            const SizedBox(height: 28),
-            const SectionTitle(
-              title: 'Prepared dispatch plan',
-              subtitle:
-                  'Swarah AI prepares every urgent contact, message, and AI-call action in one place.',
-            ),
-            const SizedBox(height: 16),
-            GlassPanel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    monitor.latestPlan!.event.actionLabel,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(monitor.latestPlan!.shareMessage),
-                  const SizedBox(height: 18),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: monitor.latestPlan!.actions
-                        .map(
-                          (action) => action.isAutomatic
-                              ? Tooltip(
-                                  message: action.description,
-                                  child: Chip(
-                                    avatar: const Icon(
-                                      Icons.cloud_done_rounded,
-                                      size: 18,
-                                    ),
-                                    label: Text(action.label),
-                                  ),
-                                )
-                              : FilledButton.tonalIcon(
-                                  onPressed: () async {
-                                    final uri = Uri.tryParse(action.url);
-                                    if (uri != null) {
-                                      await launchUrl(
-                                        uri,
-                                        webOnlyWindowName: '_blank',
-                                      );
-                                    }
-                                  },
-                                  icon: const Icon(Icons.open_in_new_rounded),
-                                  label: Text(action.label),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                AppSecondaryButton(
+                                  label: 'Test Keyword',
+                                  icon: Icons.looks_one_rounded,
+                                  onPressed: () => ref
+                                      .read(homeControllerProvider.notifier)
+                                      .simulateKeywordBurst(1),
                                 ),
-                        )
-                        .toList(),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 360,
+                      child: GlassPanel(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Safety timer',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 12),
+                            AppTextField(
+                              label: 'Seconds until trigger',
+                              controller: _timerController,
+                              keyboardType: TextInputType.number,
+                              prefixIcon: Icons.timer_rounded,
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: AppPrimaryButton(
+                                    label: 'Arm Timer',
+                                    onPressed: () {
+                                      final seconds =
+                                          int.tryParse(_timerController.text) ??
+                                          120;
+                                      ref
+                                          .read(homeControllerProvider.notifier)
+                                          .startSafetyTimer(seconds);
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: AppSecondaryButton(
+                                    label: 'Cancel',
+                                    onPressed: () => ref
+                                        .read(homeControllerProvider.notifier)
+                                        .cancelSafetyTimer(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 360,
+                      child: GlassPanel(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Discreet escape tools',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 12),
+                            AppTextField(
+                              label: 'Fake caller name',
+                              controller: _fakeCallerController,
+                              prefixIcon: Icons.call_rounded,
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: AppPrimaryButton(
+                                    label: 'Fake Call',
+                                    onPressed: () => ref
+                                        .read(homeControllerProvider.notifier)
+                                        .showFakeCall(
+                                          _fakeCallerController.text
+                                                  .trim()
+                                                  .isEmpty
+                                              ? 'Mom'
+                                              : _fakeCallerController.text
+                                                    .trim(),
+                                        ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: AppSecondaryButton(
+                                    label: 'Shake Demo',
+                                    onPressed: () => ref
+                                        .read(homeControllerProvider.notifier)
+                                        .triggerShakeDemo(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (monitor.latestPlan != null) ...[
+                  const SizedBox(height: 28),
+                  const SectionTitle(
+                    title: 'Prepared dispatch plan',
+                    subtitle:
+                        'Swarah AI prepares every urgent contact, message, and AI-call action in one place.',
+                  ),
+                  const SizedBox(height: 16),
+                  GlassPanel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          monitor.latestPlan!.event.actionLabel,
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w900),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(monitor.latestPlan!.shareMessage),
+                        const SizedBox(height: 18),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: monitor.latestPlan!.actions
+                              .map(
+                                (action) => action.isAutomatic
+                                    ? Tooltip(
+                                        message: action.description,
+                                        child: Chip(
+                                          avatar: const Icon(
+                                            Icons.cloud_done_rounded,
+                                            size: 18,
+                                          ),
+                                          label: Text(action.label),
+                                        ),
+                                      )
+                                    : FilledButton.tonalIcon(
+                                        onPressed: () async {
+                                          final uri = Uri.tryParse(action.url);
+                                          if (uri != null) {
+                                            await launchUrl(
+                                              uri,
+                                              webOnlyWindowName: '_blank',
+                                            );
+                                          }
+                                        },
+                                        icon: const Icon(
+                                          Icons.open_in_new_rounded,
+                                        ),
+                                        label: Text(action.label),
+                                      ),
+                              )
+                              .toList(),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-              ),
+              ],
             ),
-          ],
-        ],
-      ),
+          ),
+        ),
+        if (monitor.isLockdownActive)
+          _HomeLockdownOverlay(seconds: monitor.lockdownSeconds),
+      ],
+    );
+  }
+}
+
+class _HomeLockdownOverlay extends StatelessWidget {
+  const _HomeLockdownOverlay({required this.seconds});
+
+  final int seconds;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ModalBarrier(
+          dismissible: false,
+          color: AppColors.midnight.withValues(alpha: 0.86),
+        ),
+        Center(
+          child: Container(
+            width: 360,
+            margin: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: AppColors.cream.withValues(alpha: 0.98),
+              borderRadius: BorderRadius.circular(32),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.28),
+                  blurRadius: 36,
+                  offset: const Offset(0, 20),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.lock_clock_rounded,
+                  size: 50,
+                  color: AppColors.olive,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Emergency lockdown active',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: AppColors.textDark,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Controls are frozen while Swarah AI completes emergency dispatch.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: AppColors.mutedText),
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  '${seconds}s',
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                    color: AppColors.olive,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
